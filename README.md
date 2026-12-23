@@ -20,7 +20,7 @@ Muốn thêm hoặc bớt mục, sửa file `danh-sach.tsv`.
 
 ## Khôi phục (máy mới)
 
-1. Chép cả thư mục `dotstash` (có `backup/` bên trong) sang máy mới. Dùng cùng tên user như máy cũ để khỏi phải sửa đường dẫn.
+1. Chép cả thư mục `dotstash` (có `backup/` bên trong) sang máy mới. Nếu tên user khác máy cũ, script tự đổi `/home/<tên cũ>` sang home mới và liệt kê các file được đổi.
 2. Chạy bằng user thường, không thêm `sudo` ở đầu:
 
 ```bash

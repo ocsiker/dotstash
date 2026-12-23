@@ -3,6 +3,7 @@
 #   loc-token.pl gom  FILE_GIATRI            < danh sách file mã hoá (ngăn bởi \0)
 #   loc-token.pl chep FILE_GIATRI FILE_MA FILE_BAOCAO FILE_CHUYEN < cặp nguồn\0đích\0
 #   loc-token.pl soat FILE_GIATRI            < danh sách file đã lưu (ngăn bởi \0)
+#   loc-token.pl doiten HOME_CU HOME_MOI     < một file cấu hình hệ thống, in ra bản đã đổi
 #   loc-token.pl ghep FILE_MA xem|ghi THU_MUC_CAT THU_MUC_BIMAT BAOCAO < bộ ba nguồn\0đích\0quyền\0
 # Không bao giờ in giá trị token; báo cáo chỉ có đường dẫn, số dòng và tên biến.
 use strict; use warnings;
@@ -45,6 +46,17 @@ sub load_vals { my $f = shift; my %v; my $d = slurp($f); $d = '' unless defined 
 sub save_vals { my ($f, $v) = @_; open(my $h, '>', $f) or die "không ghi được $f\n"; print $h unpack('H*', $_), "\n" for sort keys %$v; close $h or die "không ghi được $f\n" }
 # Chỉ tìm lại nguyên văn các giá trị đủ dài, tránh trùng với từ thông thường
 sub literal_re { my $v = shift; my @l = sort { length $b <=> length $a } grep { length >= 10 } keys %$v; @l ? join('|', map quotemeta, @l) : undef }
+
+# Đổi /home/<user cũ> thành home mới. Không đụng /home/<user cũ>2 hay /mnt/home/<user cũ>
+sub doi_home { my ($d, $old, $new) = @_; my $n = 0;
+  $$d =~ s{(/[\w.-]+)?\Q$old\E(?![\w-]|\.\w)}{defined $1 ? $& : do { $n++; $new }}ge; $n }
+# Giá trị token giữ nguyên văn, trừ khi chính nó là một đường dẫn trong home cũ
+sub doi_gt { my ($v, $old, $new) = @_; doi_home(\$v, $old, $new) if $old ne '' && $v =~ m{^\Q$old\E(?:/|$)}; $v }
+# File trong phần mã hoá: đổi đường dẫn nhưng chừa các chuỗi giống token
+sub doi_home_chua { my ($d, $old, $new) = @_; my ($o, $p, $n) = ('', 0, 0);
+  for (find_secrets($d, ''), [length $$d, 0]) { my $x = substr($$d, $p, $_->[0] - $p); $n += doi_home(\$x, $old, $new);
+    my $v = substr($$d, $_->[0], $_->[1]); my $w = doi_gt($v, $old, $new); $n++ if $w ne $v; $o .= $x . $w; $p = $_->[0] + $_->[1] }
+  $$d = $o; $n }
 
 if ($mode eq 'gom') {
   my ($vf) = @ARGV; my $v = load_vals($vf);
@@ -103,6 +115,7 @@ elsif ($mode eq 'soat') {
 elsif ($mode eq 'ghep') {
   # Đặt file từ backup về chỗ cũ: điền lại token, cất file đang có, rồi mới ghi
   my ($mf, $do, $keep, $sec, $rf) = @ARGV; my $H = $ENV{HOME}; $H =~ s{/+$}{}; $do = $do eq 'ghi';
+  my $OH = $ENV{DOTSTASH_HOME_CU} // '';
   my %m; for (split /\n/, slurp($mf) // '') { my ($n, $x) = split /\t/; $m{$n} = pack('H*', $x) }
   open(my $R, '>', $rf) or die "không ghi được báo cáo\n";
   my $stash = sub { my $p = shift; my $rel = substr($p, length($H) + 1); my $to = "$keep/$rel"; my $d = '';
@@ -110,13 +123,17 @@ elsif ($mode eq 'ghep') {
     return 1 if rename $p, $to; return system('cp', '-a', '--', $p, $to) == 0 && system('rm', '-rf', '--', $p) == 0 };
   while (defined(my $s = <STDIN>)) { my $t = <STDIN>; my $perm = <STDIN>; chomp($s, $t, $perm);
     if (index($t, "$H/") != 0 || $t =~ m{/\.\.(?:/|$)}) { print $R "LOI\t$t\n"; next }
-    my ($link, $d);
+    my ($link, $d); my $dh = 0;
     if (-l $s) { $link = readlink $s }
     else { $d = slurp($s); if (!defined $d) { print $R "LOI\t$t\n"; next }
-      my $miss = 0; $d =~ s/\@\@DOTSTASH_(\d+)\@\@/exists $m{$1} ? $m{$1} : do { $miss = 1; '' }/ge if index($s, "$sec\/") != 0;
+      my $enc = index($s, "$sec/") == 0;
+      if ($OH ne '' && is_text($d)) { $dh = $enc ? doi_home_chua(\$d, $OH, $H) : doi_home(\$d, $OH, $H) }
+      my $miss = 0; $d =~ s/\@\@DOTSTASH_(\d+)\@\@/exists $m{$1} ? do { my $w = doi_gt($m{$1}, $OH, $H); $dh++ if $w ne $m{$1}; $w } : do { $miss = 1; '' }/ge if !$enc;
       if ($miss) { print $R "THIEUMA\t$t\n"; next } }
+    $dh = doi_home(\$link, $OH, $H) if $OH ne '' && defined $link;
     my $same = defined $link ? (-l $t && readlink($t) eq $link) : (-f $t && -r $t && slurp($t) eq $d);
     if ($same) { print $R "GIONG\t$t\n"; next }
+    print $R "DUONGDAN\t$t\n" if $dh;
     my $old = -e $t || -l $t;
     if (!$do) { print $R($old ? 'DOI' : 'MOI', "\t$t\n"); next }
     umask(index($s, "$sec/") == 0 ? 077 : 022);
@@ -133,5 +150,12 @@ elsif ($mode eq 'ghep') {
     print $R($ok ? ($old ? 'DOI' : 'MOI') : 'LOI', "\t$t\n");
   }
   close $R or die;
+}
+elsif ($mode eq 'doiten') {
+  my ($oh, $nh) = @ARGV; my ($ou, $nu) = map { m{([^/]+)$} } $oh, $nh; local $/; my $d = <STDIN>; $d = '' unless defined $d;
+  doi_home(\$d, $oh, $nh);
+  # Tên user đứng riêng: chỉ đổi ở các mục chắc chắn là tên user
+  $d =~ s{^([ \t]*(?:autologin-user|User|valid users|force user|write list|read list|admin users)[ \t]*=)([^\n]*)}{my ($k, $v) = ($1, $2); $v =~ s/(?<![\w.-])\Q$ou\E(?![\w.-])/$nu/g; "$k$v"}gme;
+  print $d;
 }
 else { die "chế độ không hợp lệ\n" }

@@ -83,6 +83,13 @@ unlock() {
   fi
 }
 
+# Home của user cũ nếu khác bây giờ, để tự đổi đường dẫn trong config
+home_cu() {
+  local u; u=$(awk -F'\t' '$2 ~ /^home\//{split($1,a,/[ :]/); print a[2]; exit}' "$B/thong-tin/quyen.tsv" 2>/dev/null)
+  if [ -n "$u" ] && [ "/home/$u" != "$H" ]; then printf '/home/%s' "$u"; fi
+}
+DOTSTASH_HOME_CU=$(home_cu); export DOTSTASH_HOME_CU
+
 perm_of() { local x; x=$(awk -F'\t' -v p="$1" '$2==p{print $1; exit}' "$B/thong-tin/quyen.tsv"); printf '%s' "${x:-644 root:root}"; }
 
 # ---------------------------------------------------------------- menu tick
@@ -216,9 +223,9 @@ part_config() {
   [ "$(grep -c '^DOI' "$TMP/bc")" -le 40 ] || say "    ... (danh sách đầy đủ sẽ nằm trong $(short "$KEEP")/danh-sach.txt)"
   if grep -q '^THIEUMA' "$TMP/bc"; then say "Bỏ qua vì cần token trong phần mã hoá:"; grep '^THIEUMA' "$TMP/bc" | cut -f2 | sed "s#^$H/#    ~/#"; LOG+=("Config chưa khôi phục vì chưa mở phần mã hoá: $(grep -c '^THIEUMA' "$TMP/bc") file"); fi
   if [ $skipped = 1 ]; then say "Bỏ qua phần chặn PipeWire vì chưa cài pulseaudio (tránh mất tiếng). Cài xong hãy chạy lại phần config."; LOG+=("Chưa chặn PipeWire vì chưa có pulseaudio"); fi
-  local oldhome; oldhome=$(awk -F'\t' '$2 ~ /^home\//{split($1,a,/[ :]/); print a[2]; exit}' "$B/thong-tin/quyen.tsv")
-  if [ -n "$oldhome" ] && [ "/home/$oldhome" != "$H" ]; then
-    warn "tên user cũ là $oldhome nhưng home bây giờ là $H. $(grep -rIl "/home/$oldhome/" "$B/home" 2>/dev/null | wc -l) file còn ghi đường dẫn /home/$oldhome, bạn cần tự sửa."
+  if [ -n "$DOTSTASH_HOME_CU" ] && grep -q '^DUONGDAN' "$TMP/bc"; then
+    say "Tên user đã khác: tự đổi $DOTSTASH_HOME_CU thành $H trong các file sau:"
+    grep '^DUONGDAN' "$TMP/bc" | cut -f2 | sed "s#^$H/#    ~/#"
   fi
   if [ "$(grep -cE '^(MOI|DOI)' "$TMP/bc")" = 0 ]; then say "Không có gì để thay đổi."; return 0; fi
   ask "Khôi phục?" || return 0
@@ -300,6 +307,12 @@ part_he_thong() {
     case $THAM_KHAO in *" $dest "*) later+=("$dest"); continue ;; esac
     if [ ! -d "$(dirname "$dest")" ]; then say ""; say "$dest: bỏ qua, phần mềm liên quan chưa cài"; LOG+=("Chưa đặt $dest vì phần mềm liên quan chưa cài"); continue; fi
     case $dest in *vivaldi*) [ -d /opt/vivaldi ] || { say ""; say "$dest: bỏ qua, chưa cài Vivaldi"; LOG+=("Chưa đặt $dest vì chưa cài Vivaldi"); continue; } ;; esac
+    if [ -n "$DOTSTASH_HOME_CU" ]; then
+      perl "$HERE/loc-token.pl" doiten "$DOTSTASH_HOME_CU" "$H" < "$f" > "$TMP/ten" || { warn "$dest: không đổi được tên user"; continue; }
+      if ! cmp -s "$f" "$TMP/ten"; then
+        f=$TMP/ten src=$TMP/ten; say ""; say "$dest: đã đổi ${DOTSTASH_HOME_CU##*/} thành ${H##*/} trong bản backup"
+      fi
+    fi
     if grep -qE '@@DOTSTASH_[0-9]+@@' "$f"; then
       hid=1
       [ "$UNLOCK" = co ] || { say ""; say "$dest: bỏ qua, cần mở phần mã hoá"; LOG+=("Chưa đặt $dest vì cần phần mã hoá"); continue; }
