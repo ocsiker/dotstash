@@ -40,7 +40,7 @@ Chạy riêng từng phần: `bash dotstash.sh khoi-phuc <phần>`
 | `font` | Tải Iosevka Nerd Font, feather, Grape Nuts |
 | `tmux` | Tải plugin tmux |
 | `he-thong` | Duyệt từng file trong `/etc` |
-| `cai-tay` | Tick phần mềm cài tay để in hướng dẫn, không tự cài. Mục còn thiếu được tick sẵn |
+| `cai-tay` | Tick phần mềm ngoài apt (nvim, SQLcl, Docker...). Script hiện hết lệnh, hỏi, rồi mới cài. Vài mục như máy in phải tự cài theo hướng dẫn |
 | `kiem-tra` | Báo gói, font, plugin, phần mềm cài tay nào đủ, thiếu hay lỗi. Không sửa gì |
 
 Trên Debian, bật thêm `contrib non-free` trong kho apt nếu cần `unrar`.
@@ -78,5 +78,5 @@ Chưa thử:
 
 - Khôi phục bản backup thật của bạn.
 - Cài thật các gói tuỳ chọn, mới chỉ cho apt chạy giả lập.
-- Các lệnh trong `cai-tay`, trừ zsign và ipaload.
+- Trong `cai-tay`: Docker Desktop, tải gói ueberzugpp, dịch vụ Docker, Tailscale và keyd. Các mục tự cài còn lại đã cài thật trong container Ubuntu 26.04 và Debian 13, Debian 12 chưa thử.
 - Card màn hình, bluetooth, máy in, âm thanh trên máy thật.

@@ -6,7 +6,7 @@
 #   font     nạp font và tải thêm Iosevka Nerd Font, feather, Grape Nuts
 #   tmux     tải TPM và các plugin khai báo trong ~/.tmux.conf
 #   he-thong duyệt từng file trong /etc
-#   cai-tay  tick phần mềm cài tay để in hướng dẫn
+#   cai-tay  tick phần mềm ngoài apt để cài; hiện hết lệnh rồi mới hỏi
 #   kiem-tra xem phần nào đã đủ, thiếu hoặc lỗi; không sửa gì
 # Mỗi phần đều hiện trước việc sẽ làm và chỉ làm khi bạn gõ y.
 set -u
@@ -34,7 +34,11 @@ ask()  {
   printf '%s [y/N] ' "$1"; IFS= read -r a || { echo; return 1; }
   case $a in y|Y|yes) return 0 ;; *) return 1 ;; esac
 }
-cleanup() { case $TMP in */dotstash.*) rm -rf -- "$TMP" ;; esac; }
+WORK=''
+cleanup() {
+  case $TMP in */dotstash.*) rm -rf -- "$TMP" ;; esac
+  case $WORK in */dotstash-cai.*) rm -rf -- "$WORK" ;; esac
+}
 trap cleanup EXIT
 trap 'exit 130' INT TERM HUP
 
@@ -366,13 +370,16 @@ part_he_thong() {
 # ---------------------------------------------------------------- cài tay
 # Thêm các chỗ cài hay gặp, để tìm được cả lệnh chưa nằm trong PATH
 PATH_CU=$PATH
-PATH_THEM=$H/.local/bin:$H/.cargo/bin:$H/.fzf/bin:/usr/local/bin:/opt/sqlcl/bin:/opt/oracle/instantclient
-for d in "$H"/.config/nvm/versions/node/*/bin; do [ -d "$d" ] && PATH_THEM=$PATH_THEM:$d; done
+tinh_path() {
+  local d
+  PATH_THEM=$H/.local/bin:$H/.cargo/bin:$H/.fzf/bin:/usr/local/bin:/opt/sqlcl/bin:/opt/oracle/instantclient
+  for d in "$H"/.config/nvm/versions/node/*/bin; do [ -d "$d" ] && PATH_THEM=$PATH_THEM:$d; done
+}
 
 # Kiểm tra một mục cài tay. Đặt KQ = co | thieu | loi | khong-ro và GHI = lý do. Không sửa gì.
 kiem_muc() {
   local k v cmd rc n=0 bad=0 out
-  KQ=khong-ro GHI=''
+  KQ=khong-ro GHI=''; tinh_path
   while read -r k v; do
     n=$((n + 1))
     case $k in
@@ -441,7 +448,7 @@ part_kiem_tra() {
     esac
   done < "$HERE/cai-tay.txt"
   say ""; say "Có: $co. Thiếu: ${#thieu[@]}. Lỗi: ${#loi[@]}."
-  if [ $((${#thieu[@]} + ${#loi[@]})) -gt 0 ]; then LOG+=("Phần mềm cài tay còn thiếu hoặc lỗi. In hướng dẫn: bash dotstash.sh khoi-phuc cai-tay (mục thiếu được tick sẵn, bỏ tick mục không cần)"); fi
+  if [ $((${#thieu[@]} + ${#loi[@]})) -gt 0 ]; then LOG+=("Phần mềm cài tay còn thiếu hoặc lỗi. Cài: bash dotstash.sh khoi-phuc cai-tay (mục thiếu được tick sẵn, bỏ tick mục không cần)"); fi
 
   h1 "MỞ TERMINAL CÓ BÁO LỖI KHÔNG"
   # Mở thử một bash đăng nhập giống lúc SSH vào; TMUX=... để .bashrc không tự mở tmux
@@ -467,14 +474,71 @@ part_cai_tay() {
     name=${ITEMS[i]}; TEN+=("$name"); kiem_muc "$name"
     case $KQ in co) ITEMS[i]="$name (đã có)" ;; thieu) ON[i]=1 ;; loi) ON[i]=1; ITEMS[i]="$name (LỖI: $GHI)" ;; esac
   done
-  say "Mục thiếu hoặc lỗi được tick sẵn, bỏ tick mục bạn không cần. Script CHỈ IN HƯỚNG DẪN, không tự cài."
+  say "Mục thiếu hoặc lỗi được tick sẵn, bỏ tick mục bạn không cần. Chưa cài gì ở bước này."
   menu
-  for i in "${!ITEMS[@]}"; do
+  local x tu=() tay=() a k rc truoc log kq=() moi=0
+  for i in "${!TEN[@]}"; do
     [ "${ON[i]}" = 1 ] || continue
-    printf '\n### %s\n' "${TEN[i]}"
-    awk -v want="[${TEN[i]}]" '$0==want{p=1; next} /^\[.*\]$/||/^== /{p=0} p && !/^@/' "$HERE/cai-tay.txt" | sed "s/\$DISTRO/$DISTRO/g; s/^/  /"
+    if [ -n "$(khoi_muc "${TEN[i]}" | grep '^\$ ')" ]; then tu+=("${TEN[i]}"); else tay+=("${TEN[i]}"); fi
   done
+  if [ ${#tay[@]} -gt 0 ]; then
+    h1 "BẠN TỰ CÀI (cần chọn model, đăng nhập hoặc không có link tải thẳng)"
+    for name in "${tay[@]}"; do printf '\n### %s\n' "$name"; khoi_muc "$name" | sed 's/^/  /'; done
+    LOG+=("Tự cài theo hướng dẫn: $(printf '%s; ' "${tay[@]}")")
+  fi
+  [ ${#tu[@]} -gt 0 ] || return 0
+
+  h1 "SCRIPT SẼ CHẠY CÁC LỆNH SAU"
+  for name in "${tu[@]}"; do printf '\n### %s\n' "$name"; khoi_muc "$name" | sed 's/^/  /'; done
+  say ""; say "File tải về nằm trong thư mục tạm và được dọn sau khi xong. Mục nào lỗi thì dừng mục đó và chuyển sang mục kế."
+  if [ -n "$(dpkg --audit 2>/dev/null)" ]; then warn "có gói cài dở dang. Chạy trước: sudo dpkg --configure -a && sudo apt-get -f install"; return 0; fi
+  for x in / "$H"; do
+    a=$(df --output=avail -BG "$x" | tail -1 | tr -dc 0-9)
+    [ "$a" -ge 10 ] || { warn "ổ chứa $x chỉ còn ${a}G trống. Cài hết các mục cần khoảng 10G."; break; }
+  done
+  printf 'Chạy %s mục trên? [y = chạy hết, h = hỏi từng mục, N = không] ' "${#tu[@]}"
+  IFS= read -r a || a=''; case $a in y|Y|yes) a=y ;; h|H) a=h ;; *) return 0 ;; esac
+  sudo -v || { warn "không dùng được sudo"; return 0; }
+  mkdir -p "$H/.cache"; WORK=$(mktemp -d "$H/.cache/dotstash-cai.XXXXXX") || return 0
+  log=$H/.cache/dotstash-cai-$(date +%Y%m%d-%H%M%S).log
+  k=0
+  for name in "${tu[@]}"; do
+    k=$((k + 1)); printf '\n##### [%s/%s] %s\n' "$k" "${#tu[@]}" "$name"
+    if [ $a = h ]; then
+      local b; printf 'Cài? [y = có, N = bỏ qua, q = dừng] '; IFS= read -r b || b=q
+      case $b in y|Y|yes) ;; q|Q) break ;; *) kq+=("[BỎ QUA] $name"); continue ;; esac
+    fi
+    mkdir "$WORK/$k"; truoc=$(ls /etc/apt/sources.list.d 2>/dev/null)
+    {
+      echo 'set -e -o pipefail'
+      echo '. /etc/os-release'
+      echo 'curl() { command curl -sS "$@"; }'
+      printf 'DISTRO=%s\n' "$DISTRO"
+      echo 'export GIT_SSH_COMMAND="ssh -o StrictHostKeyChecking=accept-new"'
+      khoi_muc "$name" | sed -n 's/^\$ //p' | while IFS= read -r line; do printf 'printf "+ %%s\\n" %q\n%s\n' "$line" "$line"; done
+    } > "$WORK/$k.sh"
+    printf '\n##### %s\n' "$name" >> "$log"
+    ( cd "$WORK/$k" && bash "$WORK/$k.sh" </dev/null 2>&1 ) | tee -a "$log"; rc=${PIPESTATUS[0]}
+    if [ "$rc" != 0 ]; then
+      # Kho apt vừa thêm mà cài lỗi thì tắt đi, để không làm hỏng các lần apt sau
+      ls /etc/apt/sources.list.d 2>/dev/null | while IFS= read -r x; do
+        case $x in *.list|*.sources) printf '%s\n' "$truoc" | grep -qxF -- "$x" || { sudo mv -- "/etc/apt/sources.list.d/$x" "/etc/apt/sources.list.d/$x.tat" && say "  Đã tắt kho vừa thêm: $x"; } ;; esac
+      done
+    fi
+    rm -rf -- "${WORK:?}/$k"
+    kiem_muc "$name"
+    if [ "$rc" = 0 ] && [ "$KQ" = co ]; then kq+=("[  OK  ] $name"); moi=$((moi + 1))
+      case $name in keyd*|Vivaldi) LOG+=("Đặt lại config của $name: bash dotstash.sh khoi-phuc he-thong") ;; esac
+    else kq+=("[ LỖI  ] $name${GHI:+: $GHI}"); fi
+  done
+  h1 "KẾT QUẢ CÀI"
+  printf '  %s\n' "${kq[@]}"
+  say ""; say "Nhật ký: $(short "$log")"
+  [ $moi -gt 0 ] && LOG+=("Đăng xuất rồi đăng nhập lại để terminal nhận các lệnh mới")
+  if printf '%s\n' "${kq[@]}" | grep -q '^\[ LỖI'; then LOG+=("Có mục cài lỗi, xem $(short "$log") rồi chạy lại phần cai-tay"); fi
 }
+# Nội dung một mục trong cai-tay.txt, bỏ các dòng @
+khoi_muc() { awk -v want="[$1]" '$0==want{p=1; next} /^\[.*\]$/||/^== /{p=0} p && !/^@/' "$HERE/cai-tay.txt"; }
 
 finish() {
   [ $DRY = 0 ] || return 0
@@ -489,9 +553,9 @@ case ${1:-tat-ca} in
   font) part_font ;;
   tmux) part_tmux ;;
   he-thong) check_backup; part_he_thong ;;
-  cai-tay) part_cai_tay; say ""; say "Làm theo hướng dẫn trên xong, chạy: bash dotstash.sh khoi-phuc kiem-tra" ;;
+  cai-tay) part_cai_tay; LOG+=("Xem lại phần nào còn thiếu: bash dotstash.sh khoi-phuc kiem-tra") ;;
   kiem-tra) part_kiem_tra ;;
-  tat-ca) check_backup; part_goi; part_config; part_font; part_tmux; part_he_thong; part_cai_tay; LOG+=("Cài phần mềm cài tay theo hướng dẫn ở trên, rồi xem còn thiếu gì: bash dotstash.sh khoi-phuc kiem-tra") ;;
+  tat-ca) check_backup; part_goi; part_config; part_font; part_tmux; part_he_thong; part_cai_tay; LOG+=("Xem phần nào còn thiếu: bash dotstash.sh khoi-phuc kiem-tra") ;;
   *) sed -n '2,11p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
 esac
 finish
