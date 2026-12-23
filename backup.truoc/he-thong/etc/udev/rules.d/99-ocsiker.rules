@@ -1,2 +1,0 @@
-KERNEL=="uinput", GROUP="ocsiker", MODE:="0660"
-KERNEL=="event*", GROUP="ocsiker", NAME="input/%k", MODE="660"

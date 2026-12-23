@@ -664,6 +664,7 @@
 664 ocsiker:ocsiker	home/.config/nvim/lua/user/translator/init.lua
 664 ocsiker:ocsiker	home/.config/nvim/lua/user/translator/providers.lua
 664 ocsiker:ocsiker	home/.config/nvim/lua/utils/markdown_gx.lua
+664 ocsiker:ocsiker	home/.config/nvim/queries/vim/rainbow-delimiters.scm
 664 ocsiker:ocsiker	home/.config/nvim/stylua.toml
 664 ocsiker:ocsiker	home/.config/nvim/todos.json
 664 ocsiker:ocsiker	home/.config/polybar/config.ini

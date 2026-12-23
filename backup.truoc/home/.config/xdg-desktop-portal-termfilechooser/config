@@ -1,6 +1,0 @@
-[filechooser]
-cmd=/usr/local/share/xdg-desktop-portal-termfilechooser/yazi-wrapper.sh
-default_dir=$HOME
-env=TERMCMD='alacritty --class filechooser -e'
-open_mode=suggested
-save_mode=last

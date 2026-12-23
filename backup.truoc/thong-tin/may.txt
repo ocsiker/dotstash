@@ -1,2 +1,0 @@
-Hệ điều hành: Ubuntu 26.04.1 LTS
-Ngày backup: 2026-12-23 08:31

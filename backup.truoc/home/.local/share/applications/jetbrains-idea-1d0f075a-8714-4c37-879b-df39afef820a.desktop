@@ -1,8 +1,0 @@
-[Desktop Entry]
-Name=IntelliJ IDEA Ultimate 2024.1.1
-Exec="/home/ocsiker/.local/share/JetBrains/Toolbox/apps/intellij-idea-ultimate/bin/idea.sh" %u
-Version=1.0
-Type=Application
-Categories=Development;IDE;
-Terminal=false
-Icon=/home/ocsiker/.local/share/JetBrains/Toolbox/apps/intellij-idea-ultimate/bin/idea.svg

@@ -1,2 +1,0 @@
-// TabJump: cai lai mod neu ban cap nhat Vivaldi da xoa no. Go: sudo /usr/local/share/vivaldi-tabjump/install.sh --uninstall
-DPkg::Post-Invoke { "[ -x /usr/local/share/vivaldi-tabjump/install.sh ] && /usr/local/share/vivaldi-tabjump/install.sh --auto || true"; };

@@ -664,6 +664,7 @@ ee07b4c5462cceb6186ebcd512605189c5d7481e6531a9db7b34a6cffc50dffc  ./home/.config
 d34f37a50a12e0739b2bfd7664debd05684a7b2d457fa80565db762cdd8fee05  ./home/.config/nvim/lua/user/translator/init.lua
 f7c9141854831fa2331127a8767611ce5e9673bd77beefbbd5331daffac3aa34  ./home/.config/nvim/lua/user/translator/providers.lua
 605de74af548b8e963922f3f1880da2b9e98eaebda635c90d67a1cb9930e80bf  ./home/.config/nvim/lua/utils/markdown_gx.lua
+41ff1e8b8711848f01cbd7cde16fa0e85039c5897bac9ef2c416162b38973694  ./home/.config/nvim/queries/vim/rainbow-delimiters.scm
 59841fbcee7b707144c6a470e96e96e96062d7a59d2e45bac445984d863e1af2  ./home/.config/nvim/stylua.toml
 a355ba2398a1ba5ae44bba87de2bc1b09c139e100c33566a23402e3010905849  ./home/.config/nvim/todos.json
 5e28f98152855b14da326d3c1528e579f8c9e3e9bf97b746bc88356136b43f04  ./home/.config/polybar/config.ini
@@ -1177,10 +1178,10 @@ b255e5a7f2fe8cb3866ed0e210a95d00194981db396071b8d82a8060c72eac90  ./home/bin/sho
 798f699045e71c95a8b0bcdf83d881b547d31abee7eef58a518d9f4368c9d144  ./home/bin/standing.sh
 3159535fda5413e8a92b4c9c6aeac943402528363e4f4447c530e2229cde2a5a  ./home/bin/tmux-pane-menu.sh
 86507f16a111b09c4bb2517ddf1935e696cac5053af05b71e3004ffad1805d26  ./home/bin/toogleStatusWarp.sh
-2d9629a1ff9bb255784ed25e350ab6c9c944a1ca2a7bff4bc995bcb21d7dfa82  ./khoa.tar.gpg
+27804e773ecb51d19bb34ead15d9839eabea6f1a9b7d5000d65de96766fd399f  ./khoa.tar.gpg
 42f136234704bc7dcd1df71b1802f005a896534a47880da21054bf407bd9182f  ./thong-tin/font-tai-them.txt
 ab2910e14cade6ec406de46edebf40a293147a9eef9d5e433008d3ffeb1288bc  ./thong-tin/goi-apt.txt
 bf6ac5883ab97c767cd75a2c352a86db4acca0a24a434609ce193d2e59a68c38  ./thong-tin/goi-npm.txt
-4573a155222bf25ec817b8db074404abacdc7633e2c8b55b0b82a308ae2e38ca  ./thong-tin/may.txt
-3b897b592d0c6ffb1941f9de41e884cf8ea9a28b63444940942cbf2e7d792d6d  ./thong-tin/quyen.tsv
+e5dc4b5becbb3f00cbbcb3b559b2a95caf4f5460353230d4d8ab61db06e07b67  ./thong-tin/may.txt
+fc1082d19752113af4955dfd3bf875e6bf6b1cbb04fb0930a111ed2c62b72f7a  ./thong-tin/quyen.tsv
 59de6ee46c749f41a5141ed685dbc90e5a33e755bfad334fe0524a74a3eb5f43  ./thong-tin/token-da-tach.txt

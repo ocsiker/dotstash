@@ -1,4 +1,0 @@
-xkb_symbols "ctrl_x_kill_word" {
-    key <AD07> { [ x, X, BackSpace ] }; // AD07 là phím U
-    modifier_map Control { <LCTL>, <RCTL> };
-};

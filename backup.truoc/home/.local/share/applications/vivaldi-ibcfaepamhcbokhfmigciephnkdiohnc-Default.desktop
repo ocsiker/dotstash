@@ -1,8 +1,0 @@
-[Desktop Entry]
-Version=1.0
-Terminal=false
-Type=Application
-Name=Kami
-Exec=/opt/vivaldi/vivaldi --profile-directory=Default --app-id=ibcfaepamhcbokhfmigciephnkdiohnc
-Icon=vivaldi-ibcfaepamhcbokhfmigciephnkdiohnc-Default
-StartupWMClass=crx_ibcfaepamhcbokhfmigciephnkdiohnc
