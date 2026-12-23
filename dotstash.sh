@@ -3,7 +3,7 @@
 #
 #   bash dotstash.sh xem      chỉ xem sẽ lưu gì, không ghi gì
 #   bash dotstash.sh backup   lưu vào thư mục backup/ cạnh script này
-#   bash dotstash.sh khoi-phuc [xem|goi|config|font|tmux|he-thong|cai-tay]
+#   bash dotstash.sh khoi-phuc [xem|goi|config|font|tmux|he-thong|cai-tay|kiem-tra]
 #                             khôi phục trên máy mới; không ghi phần nào thì làm lần lượt tất cả
 #
 # Danh sách mục nằm ở danh-sach.tsv. Script không dùng mạng và không đẩy gì lên GitHub.

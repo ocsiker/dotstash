@@ -40,7 +40,8 @@ Chạy riêng từng phần: `bash dotstash.sh khoi-phuc <phần>`
 | `font` | Tải Iosevka Nerd Font, feather, Grape Nuts |
 | `tmux` | Tải plugin tmux |
 | `he-thong` | Duyệt từng file trong `/etc` |
-| `cai-tay` | Tick phần mềm cài tay để in hướng dẫn, không tự cài |
+| `cai-tay` | Tick phần mềm cài tay để in hướng dẫn, không tự cài. Mục còn thiếu được tick sẵn |
+| `kiem-tra` | Báo gói, font, plugin, phần mềm cài tay nào đủ, thiếu hay lỗi. Không sửa gì |
 
 Trên Debian, bật thêm `contrib non-free` trong kho apt nếu cần `unrar`.
 

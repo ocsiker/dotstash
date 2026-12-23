@@ -7,6 +7,7 @@
 #   tmux     tải TPM và các plugin khai báo trong ~/.tmux.conf
 #   he-thong duyệt từng file trong /etc
 #   cai-tay  tick phần mềm cài tay để in hướng dẫn
+#   kiem-tra xem phần nào đã đủ, thiếu hoặc lỗi; không sửa gì
 # Mỗi phần đều hiện trước việc sẽ làm và chỉ làm khi bạn gõ y.
 set -u
 umask 022
@@ -269,17 +270,22 @@ part_font() {
 }
 
 # ---------------------------------------------------------------- tmux
-part_tmux() {
-  h1 "PLUGIN TMUX"
-  local conf=$H/.tmux.conf d=$H/.tmux/plugins p name url br todo=()
-  [ -r "$conf" ] || { say "Chưa có ~/.tmux.conf, hãy chạy phần config trước."; return 0; }
+# In "tên url nhánh" của các plugin chưa có
+tmux_thieu() {
+  local conf=$H/.tmux.conf d=$H/.tmux/plugins p name url br
   while IFS= read -r p; do
     br=''; case $p in *'#'*) br=${p#*#}; p=${p%%#*} ;; esac
     case $p in http*://*|git@*) url=$p ;; */*) url=https://github.com/$p ;; *) continue ;; esac
     name=${p##*/}; name=${name%.git}
     [[ $name =~ ^[A-Za-z0-9][A-Za-z0-9._-]*$ ]] || continue
-    [ -d "$d/$name" ] || todo+=("$name $url $br")
+    [ -d "$d/$name" ] || printf '%s %s %s\n' "$name" "$url" "$br"
   done < <(sed -nE "s/^[[:space:]]*set(-option)?[[:space:]]+-[a-z]+[[:space:]]+@plugin[[:space:]]+['\"]?([^'\"[:space:]]+).*/\2/p" "$conf" | { cat; echo tmux-plugins/tpm; } | sort -u)
+}
+part_tmux() {
+  h1 "PLUGIN TMUX"
+  local d=$H/.tmux/plugins p name url br todo
+  [ -r "$H/.tmux.conf" ] || { say "Chưa có ~/.tmux.conf, hãy chạy phần config trước."; return 0; }
+  mapfile -t todo < <(tmux_thieu)
   if [ ${#todo[@]} = 0 ]; then say "Đã đủ plugin."; return 0; fi
   say "Sẽ tải vào ~/.tmux/plugins:"
   for p in "${todo[@]}"; do say "    ${p#* }"; done
@@ -358,20 +364,115 @@ part_he_thong() {
 }
 
 # ---------------------------------------------------------------- cài tay
+# Thêm các chỗ cài hay gặp, để tìm được cả lệnh chưa nằm trong PATH
+PATH_CU=$PATH
+PATH_THEM=$H/.local/bin:$H/.cargo/bin:$H/.fzf/bin:/usr/local/bin:/opt/sqlcl/bin:/opt/oracle/instantclient
+for d in "$H"/.config/nvm/versions/node/*/bin; do [ -d "$d" ] && PATH_THEM=$PATH_THEM:$d; done
+
+# Kiểm tra một mục cài tay. Đặt KQ = co | thieu | loi | khong-ro và GHI = lý do. Không sửa gì.
+kiem_muc() {
+  local k v cmd rc n=0 bad=0 out
+  KQ=khong-ro GHI=''
+  while read -r k v; do
+    n=$((n + 1))
+    case $k in
+      @goi) dpkg-query -W -f '${db:Status-Abbrev}' "$v" 2>/dev/null | grep -q '^ii' || { bad=$((bad + 1)); GHI="$GHI, chưa có gói $v"; } ;;
+      @file) case $v in '~/'*) v=$H/${v#'~/'} ;; esac; [ -e "$v" ] || { bad=$((bad + 1)); GHI="$GHI, không thấy $(short "$v")"; } ;;
+      @dichvu) systemctl is-active --quiet "$v" 2>/dev/null || { KQ=loi; GHI="$GHI, dịch vụ $v chưa chạy"; } ;;
+      @lenh|@chay)
+        cmd=$(PATH=$PATH_CU:$PATH_THEM command -v "${v%% *}")
+        if [ -z "$cmd" ]; then bad=$((bad + 1)); GHI="$GHI, không thấy lệnh ${v%% *}"; continue; fi
+        PATH=$PATH_CU command -v "${v%% *}" >/dev/null || GHI="$GHI, ${v%% *} nằm ở $(short "$cmd") nhưng chưa có trong PATH"
+        if [ $k = @chay ]; then
+          # shellcheck disable=SC2086
+          out=$(cd / && XDG_STATE_HOME=$TMP PATH=$PATH_CU:$PATH_THEM timeout -k 2 40 $v 2>&1 </dev/null); rc=$?
+          [ $rc = 0 ] || { KQ=loi; GHI="$GHI, '$v' báo lỗi: $(printf '%s\n' "$out" | grep . | head -1 | cut -c1-120)"; }
+        fi ;;
+    esac
+  done < <(awk -v want="[$1]" '$0==want{p=1; next} /^\[.*\]$/||/^== /{p=0} p && /^@/' "$HERE/cai-tay.txt")
+  GHI=${GHI#, }
+  if [ $n = 0 ]; then return 0; fi
+  if [ $bad = $n ] || { [ $bad -gt 0 ] && [ "$KQ" = loi ] && ! have_muc "$1"; }; then KQ=thieu; elif [ $bad -gt 0 ]; then KQ=loi; elif [ "$KQ" != loi ]; then KQ=co; fi
+}
+# Có ít nhất một gói, file hoặc lệnh của mục này không (không tính dịch vụ)
+have_muc() {
+  local k v
+  while read -r k v; do
+    case $k in
+      @goi) dpkg-query -W -f '${db:Status-Abbrev}' "$v" 2>/dev/null | grep -q '^ii' && return 0 ;;
+      @file) case $v in '~/'*) v=$H/${v#'~/'} ;; esac; [ -e "$v" ] && return 0 ;;
+      @lenh|@chay) PATH=$PATH_CU:$PATH_THEM command -v "${v%% *}" >/dev/null && return 0 ;;
+    esac
+  done < <(awk -v want="[$1]" '$0==want{p=1; next} /^\[.*\]$/||/^== /{p=0} p && /^@/' "$HERE/cai-tay.txt")
+  return 1
+}
+
+part_kiem_tra() {
+  local x name line g='' i n=0 co=0 thieu=() loi=() miss=() kho=() kind r d=$H/.fonts/dotstash
+  say "Chỉ kiểm tra, không sửa gì."
+  h1 "GÓI APT NÊN CÀI"
+  local specs=() grp list p
+  while IFS=: read -r grp list; do case $grp in ''|'#'*) continue ;; esac; for p in $list; do [ "$p" = r8168-dkms ] && ! pci_has && continue; specs+=("$p"); done; done < "$HERE/goi-nen-cai.txt"
+  while read -r kind r; do case $kind in roi) n=$((n + 1)) ;; co) miss+=("$r") ;; *) kho+=("$r") ;; esac; done < <(resolve "${specs[@]}")
+  say "Đã cài $n/${#specs[@]} gói."
+  if [ ${#miss[@]} -gt 0 ]; then say "THIẾU: ${miss[*]}"; LOG+=("Cài gói thiếu: bash dotstash.sh khoi-phuc goi"); fi
+  if [ ${#kho[@]} -gt 0 ]; then say "Không có trong kho đang bật: ${kho[*]}"; fi
+  if [ -n "$(dpkg --audit 2>/dev/null)" ]; then say "LỖI: có gói cài dở dang"; LOG+=("Sửa gói cài dở: sudo dpkg --configure -a && sudo apt-get -f install"); fi
+
+  h1 "FONT VÀ PLUGIN TMUX"
+  miss=(); for x in "${FONTS[@]}"; do [ -f "$d/${x%% *}" ] || miss+=("${x%% *}"); done
+  if [ ${#miss[@]} = 0 ]; then say "Font tải thêm: đủ."; else say "THIẾU font: ${miss[*]}"; LOG+=("Tải font: bash dotstash.sh khoi-phuc font"); fi
+  if [ -r "$H/.tmux.conf" ]; then
+    x=$(tmux_thieu | cut -d' ' -f1 | tr '\n' ' ')
+    if [ -z "$x" ]; then say "Plugin tmux: đủ."; else say "THIẾU plugin tmux: $x"; LOG+=("Tải plugin tmux: bash dotstash.sh khoi-phuc tmux"); fi
+  else say "THIẾU ~/.tmux.conf"; fi
+
+  h1 "PHẦN MỀM CÀI TAY"
+  while IFS= read -r line; do
+    case $line in
+      '== '*) g=${line#== }; printf '\n %s\n' "$g" ;;
+      '['*']') name=${line#[}; name=${name%]}; kiem_muc "$name"
+        case $KQ in
+          co) co=$((co + 1)); printf '  [ có  ] %s%s\n' "$name" "${GHI:+ ($GHI)}" ;;
+          thieu) thieu+=("$name"); printf '  [THIẾU] %s\n' "$name" ;;
+          loi) loi+=("$name"); printf '  [ LỖI ] %s: %s\n' "$name" "$GHI" ;;
+          *) printf '  [  ?  ] %s: tự xem lại\n' "$name" ;;
+        esac ;;
+    esac
+  done < "$HERE/cai-tay.txt"
+  say ""; say "Có: $co. Thiếu: ${#thieu[@]}. Lỗi: ${#loi[@]}."
+  if [ $((${#thieu[@]} + ${#loi[@]})) -gt 0 ]; then LOG+=("Phần mềm cài tay còn thiếu hoặc lỗi. In hướng dẫn: bash dotstash.sh khoi-phuc cai-tay (mục thiếu được tick sẵn, bỏ tick mục không cần)"); fi
+
+  h1 "MỞ TERMINAL CÓ BÁO LỖI KHÔNG"
+  # Mở thử một bash đăng nhập giống lúc SSH vào; TMUX=... để .bashrc không tự mở tmux
+  x=$(TMUX=kiem-tra PATH=$PATH_CU timeout -k 2 30 setsid -w bash -lic exit </dev/null 2>&1 | grep -aE 'bash|line [0-9]+:' | grep -aE 'No such file|not found|syntax error|Permission denied')
+  # ble.sh không nạp trong kiểu mở thử này nên bỏ qua dòng của nó nếu đã cài
+  [ -e "$H/.local/share/blesh/ble.sh" ] && x=$(printf '%s\n' "$x" | grep -v 'ble-')
+  if [ -z "$x" ]; then say "Không thấy lỗi."; else printf '%s\n' "$x" | awk '!s[$0]++{print "  " $0}' | head -20; LOG+=("Terminal còn báo lỗi khi mở, thường do thiếu phần mềm cài tay ở trên"); fi
+
+  if [ ${#LOG[@]} = 0 ]; then say ""; say "TẤT CẢ ĐỀU ĐỦ."; fi
+  say ""; say "Muốn so config và /etc với backup: bash dotstash.sh khoi-phuc xem"
+}
+
 part_cai_tay() {
   h1 "PHẦN MỀM CÀI TAY"
-  local line g='' name='' i
+  local line g='' name='' i TEN=()
   ITEMS=() GROUPS_=() ON=()
   while IFS= read -r line; do
     case $line in '#'*) ;; '== '*) g=${line#== } ;; '['*']') name=${line#[}; ITEMS+=("${name%]}"); GROUPS_+=("$g"); ON+=(0) ;; esac
   done < "$HERE/cai-tay.txt"
   if [ $DRY = 1 ]; then say "${#ITEMS[@]} mục, chạy phần cai-tay để tick."; return 0; fi
-  say "Tick mục cần cài, script chỉ in hướng dẫn chứ không tự cài."
+  say "Đang xem mục nào đã có..."
+  for i in "${!ITEMS[@]}"; do
+    name=${ITEMS[i]}; TEN+=("$name"); kiem_muc "$name"
+    case $KQ in co) ITEMS[i]="$name (đã có)" ;; thieu) ON[i]=1 ;; loi) ON[i]=1; ITEMS[i]="$name (LỖI: $GHI)" ;; esac
+  done
+  say "Mục thiếu hoặc lỗi được tick sẵn, bỏ tick mục bạn không cần. Script CHỈ IN HƯỚNG DẪN, không tự cài."
   menu
   for i in "${!ITEMS[@]}"; do
     [ "${ON[i]}" = 1 ] || continue
-    printf '\n### %s\n' "${ITEMS[i]}"
-    awk -v want="[${ITEMS[i]}]" '$0==want{p=1; next} /^\[.*\]$/||/^== /{p=0} p' "$HERE/cai-tay.txt" | sed "s/\$DISTRO/$DISTRO/g; s/^/  /"
+    printf '\n### %s\n' "${TEN[i]}"
+    awk -v want="[${TEN[i]}]" '$0==want{p=1; next} /^\[.*\]$/||/^== /{p=0} p && !/^@/' "$HERE/cai-tay.txt" | sed "s/\$DISTRO/$DISTRO/g; s/^/  /"
   done
 }
 
@@ -388,8 +489,9 @@ case ${1:-tat-ca} in
   font) part_font ;;
   tmux) part_tmux ;;
   he-thong) check_backup; part_he_thong ;;
-  cai-tay) part_cai_tay ;;
-  tat-ca) check_backup; part_goi; part_config; part_font; part_tmux; part_he_thong; part_cai_tay ;;
-  *) sed -n '2,10p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
+  cai-tay) part_cai_tay; say ""; say "Làm theo hướng dẫn trên xong, chạy: bash dotstash.sh khoi-phuc kiem-tra" ;;
+  kiem-tra) part_kiem_tra ;;
+  tat-ca) check_backup; part_goi; part_config; part_font; part_tmux; part_he_thong; part_cai_tay; LOG+=("Cài phần mềm cài tay theo hướng dẫn ở trên, rồi xem còn thiếu gì: bash dotstash.sh khoi-phuc kiem-tra") ;;
+  *) sed -n '2,11p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
 esac
 finish
