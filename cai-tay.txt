@@ -137,12 +137,6 @@ Trang chính thức: https://github.com/nab138/iloader/releases
 $ curl -fLO https://github.com/nab138/iloader/releases/latest/download/iloader-linux-amd64.deb
 $ sudo apt-get install -y --no-remove ./iloader-linux-amd64.deb
 == Điều khiển từ xa (có trên máy cũ nhưng không nằm trong file tóm tắt)
-[RustDesk]
-@lenh rustdesk
-Trang chính thức: https://github.com/rustdesk/rustdesk/releases
-$ V=$(git ls-remote --tags --refs https://github.com/rustdesk/rustdesk | sed 's#.*/##' | grep -E '^[0-9.]+$' | sort -V | tail -1)
-$ curl -fL -o rustdesk.deb "https://github.com/rustdesk/rustdesk/releases/download/$V/rustdesk-$V-x86_64.deb"
-$ sudo apt-get install -y --no-remove ./rustdesk.deb
 == Máy in và máy scan
 [Epson]
 @goi epson-inkjet-printer-escpr
@@ -195,16 +189,6 @@ $ sudo install -m 644 -D ueberzugpp.asc /etc/apt/keyrings/ueberzugpp.asc
 $ echo "deb [signed-by=/etc/apt/keyrings/ueberzugpp.asc] https://download.opensuse.org/repositories/home:/justkidding/$R/ /" | sudo tee /etc/apt/sources.list.d/ueberzugpp.list
 $ sudo apt-get update
 $ sudo apt-get install -y --no-remove ueberzugpp
-[yt-dlp]
-@chay yt-dlp --version
-Trang chính thức: https://github.com/yt-dlp/yt-dlp
-$ curl -fLO https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp
-$ sudo install -m 755 yt-dlp /usr/local/bin/yt-dlp
-[ytfzf]
-@lenh ytfzf
-Trang chính thức: https://github.com/pystardust/ytfzf
-$ git clone --depth 1 https://github.com/pystardust/ytfzf
-$ sudo make -C ytfzf install doc
 [tree-sitter]
 @chay tree-sitter --version
 Trang chính thức: https://github.com/tree-sitter/tree-sitter/releases

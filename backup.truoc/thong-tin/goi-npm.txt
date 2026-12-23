@@ -1,0 +1,4 @@
+corepack
+npm
+sql-formatter
+tree-sitter-cli

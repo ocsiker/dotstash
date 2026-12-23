@@ -1,7 +1,7 @@
 return {
   {
     "tigion/nvim-asciidoc-preview",
-    ft = "asciidoc",
+    ft = { "asciidoc", "asciidoctor" },
     opts = {
       converter = "cmd",
     },

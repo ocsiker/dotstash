@@ -1,0 +1,6 @@
+#!/bin/bash
+# Bật Wake-on-LAN cho enp3s0
+/sbin/ethtool -s enp3s0 wol g
+
+exit 0
+

@@ -54,6 +54,8 @@ khoá SSH, GPG, mật khẩu ─────────────────
 | `khoa` | Mã hoá nguyên file hoặc thư mục |
 | `link` | Lưu chính symlink |
 
+**Claude Desktop:** chỉ lưu file cài đặt (có mã hoá) trong `~/.config/Claude` và `~/.config/Claude-3p`. Phiên làm việc, log và cache không được lưu.
+
 ## 2. Cài đặt và khôi phục (máy mới)
 
 Chép thư mục `dotstash` (có `backup/` bên trong) vào home của máy mới, rồi:

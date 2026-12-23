@@ -1,0 +1,1 @@
+KERNEL=="lp[0-9]*", SUBSYSTEMS=="usb", ATTRS{serial}=="0000A1A43FQl", SYMLINK+="canonLBP2900"

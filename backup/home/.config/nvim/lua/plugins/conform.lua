@@ -20,4 +20,15 @@ return {
       },
     },
   },
+  -- Kiểm tra SQL cũng cần biết dialect, nếu không sqlfluff sẽ báo lỗi
+  {
+    "mfussenegger/nvim-lint",
+    opts = {
+      linters = {
+        sqlfluff = {
+          args = { "lint", "--format=json", "--dialect=oracle", "-" },
+        },
+      },
+    },
+  },
 }

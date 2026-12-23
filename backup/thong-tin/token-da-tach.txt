@@ -1,7 +1,4 @@
 # Chỗ có token đã được tách khỏi file thường: đường dẫn, dòng, tên biến
-~/.config/nvim/lua/user/translator/init.lua	9	groq
-~/.config/nvim/lua/user/translator/init.lua	11	-
-~/.config/nvim/lua/plugins/dblite.lua	21	sys
 ~/.bashrc	156	ANTHROPIC_AUTH_TOKEN
 ~/dotfiles/home/bash/.bash_exports	45	GROQ_API_KEY
 ~/.config/xdg-desktop-portal-termfilechooser/build/meson-private/__CMake_compiler_info__/CMakeFiles/CMakeConfigureLog.yaml	1334	pass-through

@@ -153,7 +153,7 @@ ble-import -d integration/fzf-key-bindings
 
 # TongKhoKr Claude Code configuration (added by install script)
 export ANTHROPIC_BASE_URL="https://api.mwapi.dev"
-export ANTHROPIC_AUTH_TOKEN="@@DOTSTASH_4@@"
+export ANTHROPIC_AUTH_TOKEN="@@DOTSTASH_1@@"
 export ANTHROPIC_DEFAULT_OPUS_MODEL="claude-opus-5"
 export ANTHROPIC_DEFAULT_SONNET_MODEL="claude-sonnet-5"
 export ANTHROPIC_DEFAULT_HAIKU_MODEL="claude-haiku-4-5-20251001"

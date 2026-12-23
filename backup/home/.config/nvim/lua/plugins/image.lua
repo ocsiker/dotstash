@@ -1,7 +1,7 @@
 return {
   {
     "3rd/image.nvim",
-    ft = { "markdown", "acsiidoc" },
+    ft = { "markdown", "asciidoc", "asciidoctor" },
 
     opts = {
       backend = "ueberzug",

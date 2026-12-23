@@ -1,7 +1,15 @@
 return {
   {
     "ocsiker/review.nvim",
-    lazy = false,
+    -- phải khớp với opts.keymaps bên dưới
+    keys = {
+      { "<leader>ra", desc = "Review: add file" },
+      { "<leader>rr", desc = "Review: dashboard" },
+      { "<leader>rc", desc = "Review: complete" },
+      { "<leader>rp", desc = "Review: postpone" },
+      { "<leader>rd", desc = "Review: remove" },
+      { "<leader>rC", desc = "Review: clean missing" },
+    },
     opts = {
       intervals = {
         1,

@@ -4,11 +4,7 @@ return {
     opts = function(_, opts)
       local vn_component = {
         function()
-          -- Đọc biến toàn cục mà ta đã set bên file kia
-          if vim.g.vietnamese_enabled then
-            return "VN"
-          end
-          return "EN"
+          return require("vietnamese.config").is_enabled() and "VN" or "EN"
         end,
         color = { fg = "#ff9e64", gui = "bold" },
       }

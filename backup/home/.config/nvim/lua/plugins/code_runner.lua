@@ -2,9 +2,9 @@ return {
   "CRAG666/code_runner.nvim",
 
   keys = {
-    { "<leader>cr", "<cmd>RunCode<CR>", desc = "Run Code" },
-    { "<leader>crf", "<cmd>RunFile<CR>", desc = "Run File" },
-    { "<leader>crc", "<cmd>RunClose<CR>", desc = "Close Runner" },
+    { "<leader>Cr", "<cmd>RunCode<CR>", desc = "Run Code" },
+    { "<leader>Cf", "<cmd>RunFile<CR>", desc = "Run File" },
+    { "<leader>Cx", "<cmd>RunClose<CR>", desc = "Close Runner" },
   },
 
   opts = function()

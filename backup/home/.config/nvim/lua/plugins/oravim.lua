@@ -31,11 +31,11 @@ return {
           end, vim.tbl_extend("force", opts, { desc = "Oravim: Run selection" }))
 
           -- Chạy dạng bảng căn cột đẹp (pretty output)
-          vim.keymap.set("n", "<leader>op", function()
+          vim.keymap.set("n", "<leader>orp", function()
             require("oravim").run({ pretty_result = true })
           end, vim.tbl_extend("force", opts, { desc = "Oravim: Run pretty" }))
 
-          vim.keymap.set("v", "<leader>op", function()
+          vim.keymap.set("v", "<leader>orp", function()
             require("oravim").run({ selection = true, pretty_result = true })
           end, vim.tbl_extend("force", opts, { desc = "Oravim: Run selection pretty" }))
         end,
@@ -81,8 +81,8 @@ return {
     opts = {
       sources = {
         per_filetype = {
-          sql = { "oravim", "plsql", "buffer" },
-          plsql = { "oravim", "plsql", "buffer" },
+          sql = { "oravim", "plsql", "dadbod", "snippets", "buffer" },
+          plsql = { "oravim", "plsql", "dadbod", "snippets", "buffer" },
         },
         providers = {
           oravim = {

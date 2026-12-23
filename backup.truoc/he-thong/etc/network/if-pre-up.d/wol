@@ -1,0 +1,2 @@
+#!/bin/bash
+/usr/sbin/ethtool -s eth0 wol g

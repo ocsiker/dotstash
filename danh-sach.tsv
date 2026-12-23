@@ -106,6 +106,9 @@ G10	khoa	~/oracle-lab/.env
 G11	khoa	~/.sqlcl
 G12	khoa	~/.claude/settings.json
 G12	khoa	~/.claude.json
+G12	khoa	~/.config/Claude/claude_desktop_config.json
+G12	khoa	~/.config/Claude-3p/claude_desktop_config.json
+G12	khoa	~/.config/Claude-3p/configLibrary
 G13	khoa	~/.sqldeveloper
 G13	khoa	~/.local/share/DBeaverData
 G15	khoa	~/.bash_history

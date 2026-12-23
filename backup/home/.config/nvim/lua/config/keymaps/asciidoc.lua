@@ -9,47 +9,61 @@ vim.keymap.set("n", "<leader>tc", function()
   vim.api.nvim_set_current_line(line)
 end, { desc = "Toggle checkbox (Normal Mode)" })
 
--- tao file html
-vim.keymap.set("n", "<leader>ah", function()
-  local file = vim.fn.expand("%:p") -- Lấy đường dẫn đầy đủ của file hiện tại
-  local current_dir = vim.fn.expand("%:p:h") -- Lấy thư mục chứa file
-  local css_file = current_dir .. "/style.css" -- Định nghĩa file CSS
-
-  -- Khởi tạo lệnh biên dịch
-  local cmd = "asciidoctor"
-
-  -- Nếu file style.css tồn tại, thêm vào lệnh
-  if vim.fn.filereadable(css_file) == 1 then
-    cmd = cmd .. " -a stylesheet=" .. css_file
+-- Tạo file HTML, dùng style.css cùng thư mục nếu có
+local function compile_html()
+  local file = vim.api.nvim_buf_get_name(0)
+  local css = vim.fs.joinpath(vim.fs.dirname(file), "style.css")
+  local cmd = { "asciidoctor" }
+  if vim.uv.fs_stat(css) then
+    vim.list_extend(cmd, { "-a", "stylesheet=" .. css })
   end
+  cmd[#cmd + 1] = file
 
-  cmd = cmd .. " " .. vim.fn.shellescape(file) -- Tránh lỗi ký tự đặc biệt
+  if vim.fn.executable("asciidoctor") == 0 then
+    vim.notify("Chưa cài asciidoctor", vim.log.levels.ERROR)
+    return
+  end
+  vim.cmd("silent update")
+  vim.system(cmd, { text = true }, function(out)
+    vim.schedule(function()
+      if out.code == 0 then
+        vim.notify("Đã tạo " .. vim.fn.fnamemodify(file, ":t:r") .. ".html")
+      else
+        vim.notify("asciidoctor lỗi:\n" .. (out.stderr or ""), vim.log.levels.ERROR)
+      end
+    end)
+  end)
+end
 
-  -- Chạy lệnh trong terminal
-  vim.cmd("!" .. cmd)
-end, { desc = "Compile AsciiDoc to HTML" })
-
--- mo fil html
-vim.keymap.set("n", "<leader>aH", function()
-  local file = vim.fn.expand("%:p") -- Lấy đường dẫn đầy đủ của file hiện tại
-  local output_file = file:gsub("%.adoc$", ".html") -- Đổi đuôi file từ .adoc thành .html
-
-  if vim.fn.filereadable(output_file) == 1 then
-    local open_cmd
-    if vim.fn.has("mac") == 1 then
-      open_cmd = "open " .. vim.fn.shellescape(output_file) -- macOS
-    elseif vim.fn.has("unix") == 1 then
-      open_cmd = "xdg-open " .. vim.fn.shellescape(output_file) -- Linux
-    elseif vim.fn.has("win32") == 1 then
-      open_cmd = "start " .. vim.fn.shellescape(output_file) -- Windows
-    end
-
-    if open_cmd then
-      vim.cmd("!" .. open_cmd)
-    else
-      print("Không tìm thấy lệnh mở file phù hợp.")
-    end
+-- Mở file HTML đã tạo
+local function open_html()
+  local html = vim.fn.expand("%:p:r") .. ".html"
+  if vim.uv.fs_stat(html) then
+    vim.ui.open(html)
   else
-    print("Lỗi: File HTML chưa được tạo! Hãy biên dịch bằng `<leader>ah` trước.")
+    vim.notify("Chưa có file HTML, hãy tạo bằng <leader>ah trước", vim.log.levels.WARN)
   end
-end, { desc = "Open compiled HTML file" })
+end
+
+-- PDF, DOCX và dán ảnh nằm ở lua/plugins/vim-asciidoctor.lua
+local filetypes = { "asciidoc", "asciidoctor" }
+
+local function set_keymaps(buf)
+  vim.keymap.set("n", "<leader>ah", compile_html, { buffer = buf, desc = "Compile AsciiDoc to HTML" })
+  vim.keymap.set("n", "<leader>aH", open_html, { buffer = buf, desc = "Open compiled HTML file" })
+end
+
+vim.api.nvim_create_autocmd("FileType", {
+  group = vim.api.nvim_create_augroup("AsciidocKeymaps", { clear = true }),
+  pattern = filetypes,
+  callback = function(ev)
+    set_keymaps(ev.buf)
+  end,
+})
+
+-- File này được nạp sau khi file đầu tiên đã mở, nên gán phím cho các buffer có sẵn
+for _, buf in ipairs(vim.api.nvim_list_bufs()) do
+  if vim.tbl_contains(filetypes, vim.bo[buf].filetype) then
+    set_keymaps(buf)
+  end
+end

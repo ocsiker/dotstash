@@ -14,7 +14,7 @@ end, { desc = "change to dir of current file" })
 
 vim.keymap.set("n", "<leader>fk", function()
   require("adoc_search").search_adoc_keywords()
-end, { desc = "Search AsciiDoc keywords with fzf" })
+end, { desc = "Search AsciiDoc keywords" })
 
 local keymaps = {
   "config.keymaps.asciidoc",
@@ -32,7 +32,8 @@ vim.keymap.set("n", "<leader>go", function()
   Snacks.gitbrowse()
 end, { desc = "Open on GitHub" })
 
-vim.keymap.set("n", "<leader>cd", function()
+-- <leader>cd là "Line Diagnostics" của LazyVim nên dùng <leader>fd
+vim.keymap.set("n", "<leader>fd", function()
   local current_file = vim.api.nvim_buf_get_name(0)
   if current_file == "" then
     print("Buffer hiện tại không có file!")

@@ -1,15 +1,16 @@
 local M = {}
 local providers = require("user.translator.providers")
+local secrets = require("user.secrets")
 
 -- ================= CONFIGURATION =================
 -- Biến này không còn là local constant nữa để có thể thay đổi
 M.config = {
   provider = "groq", -- Mặc định
+  -- Khoá được đọc từ biến môi trường hoặc keys.json, xem lua/user/secrets.lua
   keys = {
-    groq = "@@DOTSTASH_1@@",
-    gemini = "DÁN_KEY_GEMINI",
-    openai = " @@DOTSTASH_2@@",
-    -- Thêm các provider khác nếu có trong providers.lua
+    groq = secrets.get("GROQ_API_KEY"),
+    gemini = secrets.get("GEMINI_API_KEY"),
+    openai = secrets.get("OPENAI_API_KEY"),
   },
   prefix = "-> ",
 }
@@ -47,7 +48,7 @@ local function translate_backend(text, callback)
   local provider_func = providers[M.config.provider]
   local key = M.config.keys[M.config.provider]
 
-  if not provider_func or key == "" or key:match("DÁN_KEY") then
+  if not provider_func or not key or key == "" then
     vim.notify("Lỗi Key/Provider: " .. M.config.provider, vim.log.levels.ERROR)
     callback(nil)
     return

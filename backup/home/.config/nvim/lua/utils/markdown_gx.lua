@@ -106,7 +106,7 @@ local function get_markdown_target()
 
   local candidates = {}
 
-  for start_pos, target in line:gmatch("()https?://%S+") do
+  for start_pos, target in line:gmatch("()(https?://[^%s<>)%]]+)") do
     table.insert(candidates, {
       start = start_pos,
       finish = start_pos + #target - 1,
@@ -114,7 +114,7 @@ local function get_markdown_target()
     })
   end
 
-  for start_pos, target in line:gmatch("()[%./%w_%-%s]+%.[%w]+") do
+  for start_pos, target in line:gmatch("()([%./~%w_%-]+%.%w+)") do
     table.insert(candidates, {
       start = start_pos,
       finish = start_pos + #target - 1,
@@ -197,7 +197,7 @@ local function open_target(target)
 
   local path = resolve_path(target)
 
-  if not vim.loop.fs_stat(path) then
+  if not vim.uv.fs_stat(path) then
     notify("File không tồn tại:\n" .. path, vim.log.levels.ERROR)
     return
   end

@@ -42,4 +42,4 @@ export BAT_THEME="TwoDark"
 # xem themes bat --list-themes
 # Hoặc "OneHalfDark"--> giong "OneDark", "GitHub", v.v.
 
-export GROQ_API_KEY="@@DOTSTASH_1@@"
+export GROQ_API_KEY="@@DOTSTASH_2@@"

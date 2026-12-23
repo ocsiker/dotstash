@@ -2,14 +2,8 @@ return {
   {
     "stevearc/overseer.nvim",
 
-    opts = {
-      templates = {
-        "builtin",
-        "java",
-        "maven_java",
-        "gradle_java",
-      },
-    },
+    -- Mẫu task riêng nằm trong lua/overseer/template/, Overseer tự nạp.
+    opts = {},
 
     keys = {
 
@@ -57,9 +51,23 @@ return {
 
       {
         "<leader>Cc",
-        "<cmd>OverseerTaskCancel<CR>",
-        desc = "Cancel Task",
+        function()
+          local tasks = require("overseer").list_tasks({ status = "RUNNING" })
+          if #tasks == 0 then
+            vim.notify("Không có task nào đang chạy", vim.log.levels.WARN)
+          end
+          for _, task in ipairs(tasks) do
+            task:stop()
+          end
+        end,
+        desc = "Stop running tasks",
       },
     },
+  },
+
+  {
+    "folke/which-key.nvim",
+    optional = true,
+    opts = { spec = { { "<leader>C", group = "run code" } } },
   },
 }

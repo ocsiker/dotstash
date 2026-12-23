@@ -1,0 +1,13 @@
+[Unit]
+Description=Enable and Maintain Wake-on-LAN for eth0
+After=network-online.target NetworkManager-wait-online.service
+Requires=network-online.target NetworkManager-wait-online.service
+
+[Service]
+Type=simple
+ExecStart=/bin/sh -c "while true; do sleep 10; /usr/sbin/ethtool -s eth0 wol g || echo 'Failed to enable WoL at $(date)' >> /var/log/wol-error.log; sleep 60; done"
+Restart=always
+
+[Install]
+WantedBy=multi-user.target hibernate.target sleep.target suspend.target hybrid-sleep.target
+
