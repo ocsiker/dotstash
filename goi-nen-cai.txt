@@ -1,0 +1,12 @@
+# Gói cài lại, đã chốt trong file tóm tắt.
+# Mỗi dòng: nhóm: gói gói ... ; "a|b" nghĩa là dùng gói đầu tiên có trong kho.
+Hệ thống và mạng: r8168-dkms network-manager wpasupplicant network-manager-gnome libpam-gnome-keyring gpg-agent dirmngr
+Ổ đĩa và lưu trữ: smartmontools gvfs-backends gvfs-fuse
+i3 và desktop: i3 i3-wm i3lock i3status xorg x11-xserver-utils lightdm lightdm-gtk-greeter polybar rofi picom dunst feh libnotify-bin python3-i3ipc suckless-tools wmctrl xdotool xclip xsel brightnessctl playerctl arandr flameshot xdg-utils xdg-desktop-portal-gtk thunar thunar-archive-plugin file-roller tlp tlp-rdw
+Terminal và lệnh hằng ngày: alacritty tmux fzf ripgrep fd-find bat zoxide eza htop jq curl git plocate gh 7zip|p7zip-full unrar rlwrap
+Gõ tiếng Việt và ngôn ngữ khác: fcitx5 fcitx5-unikey fcitx5-config-qt im-config
+Âm thanh, video, ảnh: pulseaudio pulseaudio-module-bluetooth pavucontrol ffmpeg libavcodec-extra mpv imagemagick bluez bluez-tools rfkill
+Tài liệu, PDF, font: sioyek poppler-utils ghostscript fonts-noto-cjk fonts-noto-color-emoji
+Lập trình: build-essential make pkg-config python3-pip python3-venv pipx default-jdk openjdk-21-jdk openjdk-21-jre
+Máy in và scan: cups cups-client cups-bsd cups-filters
+Thư viện lẻ: libaio1t64|libaio1 libfuse2t64|libfuse2

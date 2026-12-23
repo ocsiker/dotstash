@@ -1,0 +1,16 @@
+# Gói tuỳ chọn, script hỏi trước khi cài.
+# Mỗi dòng: nhóm: gói gói ... ; "a|b" nghĩa là dùng gói đầu tiên có trong kho.
+Hệ thống và mạng: iptables-persistent
+Ổ đĩa và lưu trữ: lvm2 cryptsetup mdadm bcache-tools btrfs-progs xfsprogs open-iscsi multipath-tools gsmartcontrol ncdu baobab
+i3 và desktop: lightdm-settings lightdm-autologin-greeter maim simplescreenrecorder xdg-user-dirs-gtk zenity arc-theme dmz-cursor-theme xcursor-themes yaru-theme-icon dconf-editor gamemode
+Terminal và lệnh hằng ngày: gnome-terminal lsd stow bc dos2unix translate-shell calcurse ncal hardinfo2|hardinfo hwinfo wbritish
+Gõ tiếng Việt và ngôn ngữ khác: ibus ibus-gtk
+Âm thanh, video, ảnh: libspa-0.2-bluetooth alsa-base alsamixergui vlc cmus sox gstreamer1.0-alsa gstreamer1.0-packagekit gstreamer1.0-plugins-bad gstreamer1.0-plugins-base-apps gstreamer1.0-plugins-ugly gimp fbi libheif-examples libheif-plugin-libde265 libde265-0
+Tài liệu, PDF, font: evince calibre pdftk-java pdfposter img2pdf ocrmypdf jbig2 tesseract-ocr tesseract-ocr-eng tesseract-ocr-vie texlive texlive-xetex asciidoc asciidoctor ruby-coderay graphviz plantuml ttf-mscorefonts-installer
+Lập trình: cmake meson ninja-build autoconf libtool scdoc exuberant-ctags|universal-ctags python3-full jupyter python3-sql openjdk-17-jdk openjdk-17-jre maven golang-go lua5.4 luajit luarocks ruby-bundler mysql-server|default-mysql-server mysql-client|default-mysql-client mysql-shell mysql-sandbox libx11-dev libxfixes-dev libxft-dev libxi-dev libxinerama-dev libxtst-dev libwayland-dev libxkbcommon-dev libevent-dev libinih-dev libsystemd-dev libcups2-dev libcupsimage2-dev libspnav-dev
+Docker và máy ảo: qemu-system-x86 virt-manager libvirt-clients libvirt-daemon-system virtiofsd libosinfo-bin bridge-utils
+Mạng và điều khiển từ xa: openssh-server samba smbclient avahi-daemon libnss-mdns syncthing wireguard network-manager-openvpn-gnome nmap wakeonlan
+Máy in và scan: bluez-cups foomatic-db-compressed-ppds openprinting-ppds printer-driver-escpr printer-driver-gutenprint
+iPhone: usbmuxd ifuse libimobiledevice-utils
+Quản lý gói và cập nhật: synaptic
+Báo lỗi, trợ giúp, hỗ trợ tiếp cận: memtest86+
