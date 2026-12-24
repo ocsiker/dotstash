@@ -611,7 +611,7 @@ d2de3485cccd276da5b5df98c567491dd7ae931e2f8e1f6a42c64ec1b7e32978  ./home/.config
 265474605ab1a6e691d12455ce06cd9c097b72da56eefb70edc517f799eb4be3  ./home/.config/nvim/after/ftplugin/plsql.lua
 afb9c97290a1be711f15d52a53b935815c3a561f87c24f437898d09a1e801137  ./home/.config/nvim/after/ftplugin/sql.lua
 3b2d6e9976a515b7c8df08ed7c7f61a5751e9c08a6ff5579d621b87312c9e2c6  ./home/.config/nvim/init.lua
-c72aab28d27f4722f1cce8306c8a9a25f7d8a4a623b734729ea7f9aa302b21e3  ./home/.config/nvim/lazy-lock.json
+59996b7deac83cafa57591a0deb3bac53ac05d04defeef707bebc4eeb39c1f08  ./home/.config/nvim/lazy-lock.json
 f6ac868b83237d518aec990487cfc19383adbd46c9e50186f6645f743407921e  ./home/.config/nvim/lazyvim.json
 ac162b066bca6865adcb202b73c45ffe8abe8284aa0badfc740983ebbc336061  ./home/.config/nvim/lua/adoc_search.lua
 94eb86b9da3d71358c9727a0e445df73ae1563ffb4c4bd4b05de18f4c344c01b  ./home/.config/nvim/lua/config/autocmds.lua
@@ -624,7 +624,7 @@ ac162b066bca6865adcb202b73c45ffe8abe8284aa0badfc740983ebbc336061  ./home/.config
 b0ce4aeb1ee47945396ac45835518b731e1ca3dd783429bc2d9e671c03af6887  ./home/.config/nvim/lua/overseer/template/java.lua
 f41e4d2d8c32cfad36d850ade1edae892ea24b3eb743ab3e0eb6b13649a4cc63  ./home/.config/nvim/lua/overseer/template/maven_java.lua
 2ed3c755a5ef05731cb0d889b1c54c730614738f8a30f7e6502a8e9b8efd380f  ./home/.config/nvim/lua/plugins/DrawIt.lua
-c834af85ae783c1bd06c8382b73dc16f07d35606d893c69ec36da44ee7fde734  ./home/.config/nvim/lua/plugins/Luasnip.lua
+f26f95232f598226e22b1bdec8436010edb2949f5c9867aadb82cf1edb1fcfc2  ./home/.config/nvim/lua/plugins/Luasnip.lua
 441673d663b7711e8e0b3804b8f852c9b55acfe6c52b78bcd24efbdd29dbf6e2  ./home/.config/nvim/lua/plugins/asciidoc-preview.lua
 ff83031fb3bb3a8d5bf2036748e2c032b2bf7903e8d0e6c8f480baf7ed90a3f4  ./home/.config/nvim/lua/plugins/blink-cmp.lua
 f2d584759fa215ed99588ec72dedf6a8343d712321cd2c9f5498d6b804b78ed2  ./home/.config/nvim/lua/plugins/codeCompanion.lua
@@ -636,7 +636,6 @@ d400151071a5cf0f7c0fa35e00aae2e4fbc5fb7ad80188133199952efc141272  ./home/.config
 29e609c9fb0608848797b56b14a9c8c05053c20bb31b035f4945dbbe1f60e4b3  ./home/.config/nvim/lua/plugins/dap.lua
 43f73f6c4427148576eb79ac5069220e97751d251d70ab7d1eb44c637fd303e4  ./home/.config/nvim/lua/plugins/dial.lua
 08854f86648074334e8220ee334e58509c1c27ef47fdce9c2981dc63efe4e38b  ./home/.config/nvim/lua/plugins/dooing.lua
-9afe4533a5616c073f0ccb02083bc68ba6c40383ebe9b2688de55a8c44113047  ./home/.config/nvim/lua/plugins/evn.lua
 5541791a01f0f2f423e21277350f6759cd9e808be4ee30211cb94bee219ab803  ./home/.config/nvim/lua/plugins/folds.lua
 5b5f3c2202abf2df9f84bb846690e1274fca039e17ea72ff3a8597e24cea19fe  ./home/.config/nvim/lua/plugins/fugitive.lua
 60b772c8411626d928e304fc12bb7f036f377ff517bbc1ea77a2faa471a87829  ./home/.config/nvim/lua/plugins/highlighter.lua
@@ -647,11 +646,10 @@ d400151071a5cf0f7c0fa35e00aae2e4fbc5fb7ad80188133199952efc141272  ./home/.config
 d391f8324c5944bcd6aa3d61f9d18a684e422dddc6c457a7d7b32c8c6dc6b1b9  ./home/.config/nvim/lua/plugins/nvim-jdtls.lua
 f58d0f55a0d3b07c88a5ecf5969ec6476be4c51da308a0fcb9fc71bc88d7cd53  ./home/.config/nvim/lua/plugins/octo.lua
 f873bc90aa65510c1ebcfc58f3f441946108ee03c92269590ca6db85f13d6220  ./home/.config/nvim/lua/plugins/onedark.lua
-b9e3e0d8b3b61f065ffc1f3f5861f4c064679a21d90228d05971ea5d24715f61  ./home/.config/nvim/lua/plugins/oravim.lua
+90477851a24822d2b6f1cd36ce385424d883e5cd4b523965eb1fbfb40c732ffe  ./home/.config/nvim/lua/plugins/oravim.lua
 65282b4ba3922d66e9db5be5ca407a4281d1739f00eb4fc37fdfb5e39148ad6c  ./home/.config/nvim/lua/plugins/orgmode.lua
 8d7e1fa93cc45569c9abfd93a483dc6ffdf5352a6c44219542defbfff7decf00  ./home/.config/nvim/lua/plugins/overseer.lua
 7e72d456c8fa8769c67fa37a70808ca564db3103b8c1159bdc4e1c6e8f09e81b  ./home/.config/nvim/lua/plugins/rainbow.lua
-5ca0b9ac7d9eb16057efb0244d983413958b9f8850327490536d9b2ac7cf9fbf  ./home/.config/nvim/lua/plugins/review.lua
 2d455c33fbc689a060d2580db96fe9837a93675693b521d768581a183313e125  ./home/.config/nvim/lua/plugins/smark.lua
 d10b57bb991f4c71bb795313b4016c45c2374a4b32c1ad6bde46242c09442a48  ./home/.config/nvim/lua/plugins/snack_unicode.lua
 aa060191d74c2e05797e4b9f38883d6f19ea483ab9c8d1d4bece30cdb6613373  ./home/.config/nvim/lua/plugins/tmux-nvim.lua
@@ -1178,10 +1176,10 @@ b255e5a7f2fe8cb3866ed0e210a95d00194981db396071b8d82a8060c72eac90  ./home/bin/sho
 798f699045e71c95a8b0bcdf83d881b547d31abee7eef58a518d9f4368c9d144  ./home/bin/standing.sh
 3159535fda5413e8a92b4c9c6aeac943402528363e4f4447c530e2229cde2a5a  ./home/bin/tmux-pane-menu.sh
 86507f16a111b09c4bb2517ddf1935e696cac5053af05b71e3004ffad1805d26  ./home/bin/toogleStatusWarp.sh
-27804e773ecb51d19bb34ead15d9839eabea6f1a9b7d5000d65de96766fd399f  ./khoa.tar.gpg
+006e2d48b5b8adbbff6aec85db517d1edda70f1f716affe2acdce42747e4395c  ./khoa.tar.gpg
 42f136234704bc7dcd1df71b1802f005a896534a47880da21054bf407bd9182f  ./thong-tin/font-tai-them.txt
 ab2910e14cade6ec406de46edebf40a293147a9eef9d5e433008d3ffeb1288bc  ./thong-tin/goi-apt.txt
 bf6ac5883ab97c767cd75a2c352a86db4acca0a24a434609ce193d2e59a68c38  ./thong-tin/goi-npm.txt
-e5dc4b5becbb3f00cbbcb3b559b2a95caf4f5460353230d4d8ab61db06e07b67  ./thong-tin/may.txt
-fc1082d19752113af4955dfd3bf875e6bf6b1cbb04fb0930a111ed2c62b72f7a  ./thong-tin/quyen.tsv
+db5032bbed47ce4f23eee3e0a30e907d755aad6bbefcb3c9d6914d1507bd0a7c  ./thong-tin/may.txt
+60743dec4a161f27038700701912d2f27184cabbbc26ff1a75b7fa18c79f379d  ./thong-tin/quyen.tsv
 59de6ee46c749f41a5141ed685dbc90e5a33e755bfad334fe0524a74a3eb5f43  ./thong-tin/token-da-tach.txt

@@ -1,7 +1,7 @@
 -- 1. Plugin chính: oravim.nvim
 return {
   {
-    "KaravellasYiannis/oravim.nvim",
+    "ocsiker/oravim.nvim",
     dependencies = {
       "KaravellasYiannis/blink-cmp-plsql.nvim", -- Tùy chọn: gợi ý từ khóa PL/SQL
     },
@@ -21,12 +21,12 @@ return {
           local opts = { buffer = ev.buf, silent = true }
 
           -- Chạy toàn bộ buffer hiện tại (<leader>or)
-          vim.keymap.set("n", "<leader>orr", function()
+          vim.keymap.set("n", "<leader>R", function()
             require("oravim").run()
           end, vim.tbl_extend("force", opts, { desc = "Oravim: Run buffer" }))
 
           -- Bôi đen đoạn SQL cần chạy rồi bấm <leader>or (khắc phục việc chạy cả file có nhiều SELECT)
-          vim.keymap.set("v", "<leader>orr", function()
+          vim.keymap.set("v", "<leader>R", function()
             require("oravim").run({ selection = true })
           end, vim.tbl_extend("force", opts, { desc = "Oravim: Run selection" }))
 
@@ -42,6 +42,7 @@ return {
       })
     end,
     keys = {
+      { "<leader>orl", ":OraRun ", desc = "Oravim: Chạy theo dòng" },
       { "<leader>ort", "<cmd>OraToggle<cr>", desc = "Oravim: Mở/Đóng Schema Drawer" },
       { "<leader>ors", "<cmd>OraSave<cr>", desc = "Oravim: Lưu câu truy vấn" },
       {
@@ -81,13 +82,14 @@ return {
     opts = {
       sources = {
         per_filetype = {
-          sql = { "oravim", "plsql", "dadbod", "snippets", "buffer" },
-          plsql = { "oravim", "plsql", "dadbod", "snippets", "buffer" },
+          sql = { "oravim", "plsql", inherit_defaults = true },
+          plsql = { "oravim", "plsql", inherit_defaults = true },
         },
         providers = {
           oravim = {
             name = "oravim",
             module = "oravim.blink",
+            opts = { filetypes = { "sql", "plsql" } },
           },
           plsql = {
             name = "plsql",
@@ -96,5 +98,14 @@ return {
         },
       },
     },
+  },
+
+  -- 3. Dùng snippet sql trong buffer plsql
+  {
+    "L3MON4D3/LuaSnip",
+    optional = true,
+    opts = function()
+      require("luasnip").filetype_extend("plsql", { "sql" })
+    end,
   },
 }
