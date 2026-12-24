@@ -1,0 +1,39 @@
+# Danh sách mục mang lên server: chỉ những gì dùng trong terminal.
+# Mỗi dòng: loại <TAB> đường dẫn (phải nằm trong ~). Dòng bắt đầu bằng # bị bỏ qua.
+#   luu  : lưu file hoặc thư mục; token tìm thấy bên trong được bỏ trống
+#   link : lưu chính symlink, không đi theo nó
+#   che  : KHÔNG lưu; chỉ đọc để biết token nào cần che nếu nó xuất hiện trong các mục trên
+# Shell
+luu	~/.bashrc
+luu	~/.bash_aliases
+luu	~/.bash_exports
+luu	~/.bash_logout
+luu	~/.profile
+luu	~/.blerc
+luu	~/.fzf.bash
+luu	~/.git-completion.bash
+luu	~/.local/share/bash-completion
+# Tmux, nvim, git
+luu	~/.tmux.conf
+luu	~/.config/nvim
+luu	~/.gitconfig
+luu	~/.selected_editor
+# Hiển thị: mô tả terminal (để đúng màu khi SSH), htop, top
+luu	~/.terminfo
+luu	~/.config/htop
+luu	~/.config/procps
+# Script trong ~/bin dùng được khi không có màn hình
+link	~/bin/bat
+luu	~/bin/ff
+luu	~/bin/cht
+luu	~/bin/tmux-pane-menu.sh
+luu	~/bin/fzf.bash
+luu	~/bin/key-bindings.bash
+luu	~/bin/completion.bash
+# Chỉ đọc để che token
+che	~/.secrets
+che	~/.config/gh
+che	~/.docker/config.json
+che	~/.config/oracle-lab.env
+che	~/oracle-lab/.env
+che	~/.claude/settings.json

@@ -1,0 +1,110 @@
+# Phần mềm ngoài apt cho server. "== nhóm", "[tên]", rồi hướng dẫn. Dòng "$ " là lệnh, script hiện ra rồi mới chạy.
+# Dòng bắt đầu bằng @: @tuy-chon là không tick sẵn; còn lại để lệnh kiem-tra dùng: @goi tên gói, @lenh tên lệnh, @file đường dẫn, @dichvu tên, @chay lệnh thử chạy.
+# Link tra ngày 2026-12-23. $DISTRO là debian hoặc ubuntu; $ARCH là x86_64 hoặc arm64; $VERSION_CODENAME lấy từ /etc/os-release.
+== Cần cho shell, tmux và nvim
+[ble.sh]
+@file ~/.local/share/blesh/ble.sh
+Nên cài sớm: .bashrc có dùng, chưa cài thì mỗi lần mở terminal báo thiếu ble.sh và ble-import.
+$ sudo apt-get install -y --no-remove git gawk make
+$ git clone --recursive --depth 1 --shallow-submodules https://github.com/akinomyoga/ble.sh.git
+$ make -C ble.sh install PREFIX=~/.local
+[fzf trong ~/.fzf]
+@file ~/.fzf/bin/fzf
+--bin: chỉ tải chương trình, không ghi đè ~/.fzf.bash vừa khôi phục.
+$ [ -d ~/.fzf ] || git clone --depth 1 https://github.com/junegunn/fzf.git ~/.fzf
+$ ~/.fzf/install --bin
+[starship]
+@chay starship --version
+Trang chính thức: https://starship.rs
+$ case $ARCH in x86_64) A=x86_64 ;; arm64) A=aarch64 ;; esac
+$ curl -fL -o starship.tar.gz https://github.com/starship/starship/releases/latest/download/starship-$A-unknown-linux-musl.tar.gz
+$ tar -xzf starship.tar.gz
+$ sudo install -m 755 starship /usr/local/bin/starship
+[nvm và Node]
+@file ~/.config/nvm/nvm.sh
+@chay node --version
+Máy cũ đặt nvm ở ~/.config/nvm. PROFILE=/dev/null để nó không sửa .bashrc.
+$ mkdir -p ~/.config/nvm
+$ curl -fsSL https://raw.githubusercontent.com/nvm-sh/nvm/v0.42.0/install.sh -o nvm.sh
+$ NVM_DIR=~/.config/nvm PROFILE=/dev/null bash nvm.sh
+$ bash -c 'export NVM_DIR=~/.config/nvm; . $NVM_DIR/nvm.sh; nvm install --lts'
+[tree-sitter]
+@chay tree-sitter --version
+Trang chính thức: https://github.com/tree-sitter/tree-sitter/releases
+$ case $ARCH in x86_64) A=x64 ;; arm64) A=arm64 ;; esac
+$ curl -fL -o tree-sitter.gz https://github.com/tree-sitter/tree-sitter/releases/latest/download/tree-sitter-linux-$A.gz
+$ gunzip -f tree-sitter.gz
+$ sudo install -m 755 tree-sitter /usr/local/bin/tree-sitter
+[nvim]
+@chay nvim --version
+Trang chính thức: https://github.com/neovim/neovim/blob/master/INSTALL.md
+Dòng cuối tải plugin theo lazy-lock.json, có thể mất vài phút.
+$ curl -fL -o nvim.tar.gz https://github.com/neovim/neovim/releases/latest/download/nvim-linux-$ARCH.tar.gz
+$ sudo tar -C /opt -xzf nvim.tar.gz
+$ sudo ln -sfn /opt/nvim-linux-$ARCH/bin/nvim /usr/local/bin/nvim
+$ [ ! -s ~/.config/nvm/nvm.sh ] || . ~/.config/nvm/nvm.sh
+$ if [ -e ~/.config/nvim/lazy-lock.json ]; then timeout 900 nvim --headless "+Lazy! restore" +qa; fi
+== Tuỳ chọn
+[yazi (kèm ya)]
+@tuy-chon
+@chay yazi --version
+@lenh ya
+Trang chính thức: https://yazi-rs.github.io/docs/installation
+$ case $ARCH in x86_64) A=x86_64 ;; arm64) A=aarch64 ;; esac
+$ sudo apt-get install -y --no-remove unzip
+$ curl -fL -o yazi.zip https://github.com/sxyazi/yazi/releases/latest/download/yazi-$A-unknown-linux-musl.zip
+$ unzip -qo yazi.zip
+$ sudo install -m 755 yazi-$A-unknown-linux-musl/yazi yazi-$A-unknown-linux-musl/ya /usr/local/bin/
+[Docker Engine]
+@tuy-chon
+@goi docker-ce
+@chay docker --version
+@dichvu docker
+Trang chính thức: https://docs.docker.com/engine/install/$DISTRO/
+$ curl -fsSL https://download.docker.com/linux/$DISTRO/dists/$VERSION_CODENAME/InRelease -o /dev/null
+$ sudo install -m 0755 -d /etc/apt/keyrings
+$ sudo curl -fsSL https://download.docker.com/linux/$DISTRO/gpg -o /etc/apt/keyrings/docker.asc
+$ sudo chmod a+r /etc/apt/keyrings/docker.asc
+$ echo "deb [signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/$DISTRO $VERSION_CODENAME stable" | sudo tee /etc/apt/sources.list.d/docker.list
+$ sudo apt-get update
+$ sudo apt-get install -y --no-remove docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+[Tailscale]
+@tuy-chon
+@goi tailscale
+@dichvu tailscaled
+Trang chính thức: https://tailscale.com/download/linux
+Cài xong bạn tự đăng nhập: sudo tailscale up
+$ curl -fsSL https://tailscale.com/install.sh -o tailscale.sh
+$ sh tailscale.sh
+[SQLcl (/opt/sqlcl)]
+@tuy-chon
+@chay sql -V
+Trang chính thức: https://www.oracle.com/database/sqldeveloper/technologies/sqlcl/download/
+$ sudo apt-get install -y --no-remove default-jdk-headless unzip
+$ curl -fLO https://download.oracle.com/otn_software/java/sqldeveloper/sqlcl-latest.zip
+$ sudo unzip -qo sqlcl-latest.zip -d /opt
+$ sudo chmod -R a+rX /opt/sqlcl
+[SQL*Plus và Oracle Instant Client (/opt/oracle/instantclient)]
+@tuy-chon
+@chay sqlplus -V
+Trang chính thức: https://www.oracle.com/database/technologies/instant-client/linux-x86-64-downloads.html
+$ [ $ARCH = x86_64 ] || { echo "Mục này chỉ có lệnh cho máy x86_64"; exit 1; }
+$ sudo apt-get install -y --no-remove unzip
+$ sudo apt-get install -y --no-remove libaio1t64 || sudo apt-get install -y --no-remove libaio1
+$ curl -fLO https://download.oracle.com/otn_software/linux/instantclient/instantclient-basic-linuxx64.zip
+$ curl -fLO https://download.oracle.com/otn_software/linux/instantclient/instantclient-sqlplus-linuxx64.zip
+$ unzip -qo instantclient-basic-linuxx64.zip
+$ unzip -qo instantclient-sqlplus-linuxx64.zip
+$ sudo mkdir -p /opt/oracle/instantclient
+$ sudo cp -a instantclient_*/. /opt/oracle/instantclient/
+$ echo /opt/oracle/instantclient | sudo tee /etc/ld.so.conf.d/oracle-instantclient.conf
+$ L=/usr/lib/x86_64-linux-gnu; [ -e $L/libaio.so.1 ] || sudo ln -s libaio.so.1t64 $L/libaio.so.1
+$ sudo ldconfig
+[rustup và cargo]
+@tuy-chon
+@file ~/.cargo/bin/cargo
+@chay cargo --version
+Trang chính thức: https://rustup.rs
+.bashrc đã có dòng nạp ~/.cargo/env nên không để rustup sửa thêm.
+$ curl -fsSL https://static.rust-lang.org/rustup/rustup-init.sh -o rustup-init.sh
+$ sh rustup-init.sh -y --no-modify-path

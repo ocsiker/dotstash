@@ -1,0 +1,6 @@
+# Gói tuỳ chọn, script hỏi trước khi cài.
+# Mỗi dòng: nhóm: gói gói ... ; "a|b" nghĩa là dùng gói đầu tiên có trong kho.
+Terminal và lệnh hằng ngày: gh lsd bc dos2unix unrar ncdu rsync stow
+Mạng: nmap smbclient wireguard iptables-persistent
+Lập trình và dữ liệu: python3-pip pipx default-jdk maven golang-go mysql-client|default-mysql-client
+Ổ đĩa: smartmontools lvm2

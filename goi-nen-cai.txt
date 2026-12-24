@@ -1,0 +1,4 @@
+# Gói apt cho server, đều là công cụ dòng lệnh.
+# Mỗi dòng: nhóm: gói gói ... ; "a|b" nghĩa là dùng gói đầu tiên có trong kho.
+Terminal và lệnh hằng ngày: tmux fzf ripgrep fd-find bat zoxide eza htop jq curl wget git plocate 7zip|p7zip-full unzip rlwrap bash-completion ncurses-term
+Để cài ble.sh và plugin nvim: build-essential make gawk python3-venv

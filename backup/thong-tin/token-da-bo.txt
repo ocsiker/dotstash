@@ -1,0 +1,3 @@
+# Chỗ có token đã bị bỏ trống: đường dẫn, dòng, tên biến
+~/.bashrc	156	ANTHROPIC_AUTH_TOKEN
+~/dotfiles/home/bash/.bash_exports	45	GROQ_API_KEY
