@@ -33,6 +33,7 @@ return {
     -- filetype extend
     require("luasnip").filetype_extend("uml", { "plantuml" })
     require("luasnip").filetype_extend("sql", { "mysql" })
+    require("luasnip").filetype_extend("plsql", { "sql" })
 
     -- các command tiện ích
     vim.api.nvim_create_user_command("LuaSnipEdit", function()
