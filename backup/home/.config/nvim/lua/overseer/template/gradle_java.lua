@@ -20,7 +20,7 @@ return {
           return {
             cmd = { wrapper or "gradle", "run" },
             cwd = cwd,
-            components = { "default", "on_output_quickfix", "on_exit_set_status" },
+            components = require("user.java").components(),
           }
         end,
       },

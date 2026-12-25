@@ -598,6 +598,7 @@
 664 ocsiker:ocsiker	home/.config/gtk-4.0/settings.ini
 600 ocsiker:ocsiker	home/.config/htop/htoprc
 664 ocsiker:ocsiker	home/.config/i3/config
+664 ocsiker:ocsiker	home/.config/i3/config.before-lichhen
 600 ocsiker:ocsiker	home/.config/menus/applications-merged/user-chrome-apps.menu
 600 ocsiker:ocsiker	home/.config/menus/applications-merged/xdg-desktop-menu-dummy.menu
 664 ocsiker:ocsiker	home/.config/mimeapps.list
@@ -620,6 +621,7 @@
 664 ocsiker:ocsiker	home/.config/nvim/lua/config/lazy.lua
 664 ocsiker:ocsiker	home/.config/nvim/lua/config/options.lua
 664 ocsiker:ocsiker	home/.config/nvim/lua/config/org_templates.lua
+644 ocsiker:ocsiker	home/.config/nvim/lua/overseer/component/java_lsp_errors.lua
 664 ocsiker:ocsiker	home/.config/nvim/lua/overseer/template/gradle_java.lua
 664 ocsiker:ocsiker	home/.config/nvim/lua/overseer/template/java.lua
 664 ocsiker:ocsiker	home/.config/nvim/lua/overseer/template/maven_java.lua
@@ -658,6 +660,7 @@
 664 ocsiker:ocsiker	home/.config/nvim/lua/plugins/vim-dadbod-ui.lua
 664 ocsiker:ocsiker	home/.config/nvim/lua/plugins/vim-euunuch.lua
 664 ocsiker:ocsiker	home/.config/nvim/lua/plugins/vim_table_mode.lua
+644 ocsiker:ocsiker	home/.config/nvim/lua/user/java.lua
 644 ocsiker:ocsiker	home/.config/nvim/lua/user/secrets.lua
 664 ocsiker:ocsiker	home/.config/nvim/lua/user/translator/init.lua
 664 ocsiker:ocsiker	home/.config/nvim/lua/user/translator/providers.lua
@@ -1133,6 +1136,7 @@
 664 ocsiker:ocsiker	home/.local/share/applications/freedownloadmanager_magnet_up.desktop
 664 ocsiker:ocsiker	home/.local/share/applications/freedownloadmanager_torrent.desktop
 764 ocsiker:ocsiker	home/.local/share/applications/jetbrains-idea-1d0f075a-8714-4c37-879b-df39afef820a.desktop
+664 ocsiker:ocsiker	home/.local/share/applications/lichhen.desktop
 664 ocsiker:ocsiker	home/.local/share/applications/mimeapps.list
 664 ocsiker:ocsiker	home/.local/share/applications/mimeinfo.cache
 600 ocsiker:ocsiker	home/.local/share/applications/vivaldi-ibcfaepamhcbokhfmigciephnkdiohnc-Default.desktop

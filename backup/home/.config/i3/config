@@ -209,13 +209,13 @@ bindsym $mod+shift+o exec code
 # Launch applications
 # bindsym $mod+space exec dmenu_run
 bindsym $mod+Shift+space exec --no-startup-id ~/.config/rofi/launchers/type-1/launcher.sh
-bindsym $mod+shift+n exec  --no-startup-id ~/.config/rofi/scripts/fileBrowser.sh
+# bindsym $mod+shift+n exec  --no-startup-id ~/.config/rofi/scripts/fileBrowser.sh
 bindsym $mod+Shift+question exec --no-startup-id ~/.config/rofi/scripts/keys.sh
 bindsym $mod+space exec  --no-startup-id ~/.config/rofi/scripts/window.sh
 bindsym $mod+Control+space exec  --no-startup-id ~/.config/rofi/scripts/run.sh
 # bindsym $mod+mod1+space exec  --no-startup-id ~/.config/rofi/scripts/workspace.sh
 # run bluetooth 
-bindsym $mod+b exec  --no-startup-id ~/.config/rofi/scripts/rofi-bluetooth
+# bindsym $mod+b exec  --no-startup-id ~/.config/rofi/scripts/rofi-bluetooth
 # take print screen 
 # Chụp toàn màn hình và lưu vào clipboard
 bindsym Print exec flameshot full -c
@@ -249,10 +249,10 @@ bindsym $mod+shift+g exec --no-startup-id "i3-resurrect save && sleep 1 && login
 # exec --no-startup-id i3-resurrect restore
 #
 # Phím tắt để thêm sự kiện
-bindsym $mod+Shift+a exec --no-startup-id ~/bin/reminder.sh add
+# bindsym $mod+Shift+a exec --no-startup-id ~/bin/reminder.sh add
 
 # Chạy script ngầm khi khởi động
-exec_always --no-startup-id ~/bin/reminder.sh
+# exec_always --no-startup-id ~/bin/reminder.sh
 #
 # Chạy warpd ngầm khi khởi động
 exec_always --no-startup-id warpd
@@ -279,3 +279,10 @@ bindsym $mod+m exec --no-startup-id xdotool keyup Super_L keyup m click 1
 
 # gán ứng dụng vào các workspace 
 for_window [class="Vivaldi-stable"] move to workspace 2
+
+# Lịch hẹn (lichhen)
+exec --no-startup-id /home/ocsiker/.local/bin/lichhen daemon
+# Đóng thông báo mới nhất
+bindsym $mod+n exec --no-startup-id dunstctl close
+# Đóng tất cả
+bindsym $mod+Shift+n exec --no-startup-id dunstctl close-all

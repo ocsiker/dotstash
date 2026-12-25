@@ -30,11 +30,34 @@ return {
       {
         "<leader>Cj",
         function()
-          require("overseer").run_task({
-            name = "Java Run",
-          })
+          require("user.java").run_task("Java Run")
         end,
         desc = "Java Run",
+      },
+
+      {
+        "<leader>Cb",
+        function()
+          require("user.java").run_task("Java Build")
+        end,
+        desc = "Java Build",
+      },
+
+      {
+        "<leader>CT",
+        function()
+          require("user.java").run_task("Java Test")
+        end,
+        desc = "Java Test",
+      },
+
+      {
+        "<leader>Cd",
+        function()
+          require("user.java").debug()
+        end,
+        desc = "Java Debug",
+        ft = "java",
       },
 
       {

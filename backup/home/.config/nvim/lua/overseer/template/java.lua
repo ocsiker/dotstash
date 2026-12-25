@@ -1,66 +1,30 @@
+-- "Java Run", "Java Build", "Java Test": lệnh tùy theo project (Maven, Gradle, src/, một file)
 return {
-  name = "Java Run",
-
-  builder = function()
-    local file = vim.fn.expand("%:p")
-    local filename = vim.fn.expand("%:t:r")
-
-    -- tìm root project theo .git
-    local root = vim.fs.root(file, {
-      ".git",
-    })
-
-    if not root then
-      root = vim.fn.getcwd()
-    end
-
-    local src_dir = root .. "/src"
-    local bin_dir = root .. "/bin"
-
-    -- đọc package trong file hiện tại
-    local package = ""
-
-    for line in io.lines(file) do
-      local p = line:match("^package%s+([%w%.]+);")
-      if p then
-        package = p
-        break
-      end
-    end
-
-    local main
-
-    if package ~= "" then
-      main = package .. "." .. filename
-    else
-      main = filename
-    end
-
-    return {
-      cmd = {
-        "bash",
-        "-c",
-        string.format(
-          [[mkdir -p "%s" && javac -d "%s" $(find "%s" -name "*.java") && java -cp "%s" %s]],
-          bin_dir,
-          bin_dir,
-          src_dir,
-          bin_dir,
-          main
-        ),
-      },
-
-      cwd = root,
-
-      components = {
-        "default",
-        "on_output_quickfix",
-        "on_exit_set_status",
-      },
-    }
-  end,
-
   condition = {
     filetype = { "java" },
   },
+
+  generator = function()
+    local java = require("user.java")
+    local cwd, cmds = java.commands()
+
+    local tasks = {}
+    for _, kind in ipairs({ "run", "build", "test" }) do
+      if cmds[kind] then
+        table.insert(tasks, {
+          name = "Java " .. kind:gsub("^%l", string.upper),
+          desc = cmds[kind],
+          builder = function()
+            return {
+              name = ("java %s: %s"):format(kind, vim.fs.basename(cwd)),
+              cmd = cmds[kind],
+              cwd = cwd,
+              components = java.components(),
+            }
+          end,
+        })
+      end
+    end
+    return tasks
+  end,
 }

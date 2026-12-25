@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # dotstash.sh - lưu config của máy vào một thư mục, token và khoá được mã hoá.
 #
-#   bash dotstash.sh xem      chỉ xem sẽ lưu gì, không ghi gì
-#   bash dotstash.sh backup   lưu vào thư mục backup/ cạnh script này
-#   bash dotstash.sh khoi-phuc [xem|goi|config|font|tmux|he-thong|cai-tay|kiem-tra]
-#                             khôi phục trên máy mới; không ghi phần nào thì làm lần lượt tất cả
+#   bash dotstash.sh preview   chỉ xem sẽ lưu gì, không ghi gì
+#   bash dotstash.sh backup    lưu vào thư mục backup/ cạnh script này
+#   bash dotstash.sh restore [preview|packages|config|fonts|tmux|system|apps|check]
+#                              khôi phục trên máy mới; không ghi phần nào thì làm lần lượt tất cả
 #
 # Danh sách mục nằm ở danh-sach.tsv. Script không dùng mạng và không đẩy gì lên GitHub.
 set -u
@@ -40,7 +40,9 @@ read_list() {
   local id kind path p f
   while IFS=$'\t' read -r id kind path; do
     case $id in ''|'#'*) continue ;; esac
-    case $kind in thuong|khoa|link) ;; *) die "danh-sach.tsv: loại '$kind' ở mục $id không hợp lệ" ;; esac
+    # thuong, khoa là tên loại của bản cũ
+    case $kind in thuong) kind=plain ;; khoa) kind=secret ;; esac
+    case $kind in plain|secret|link) ;; *) die "danh-sach.tsv: loại '$kind' ở mục $id không hợp lệ" ;; esac
     p=$(real "$path")
     case $p in "$H"/?*|/etc/?*|/usr/local/?*) ;; *) die "danh-sach.tsv: đường dẫn '$path' không hợp lệ" ;; esac
     if [ ! -e "$p" ] && { [ "$kind" != link ] || [ ! -L "$p" ]; }; then
@@ -77,7 +79,7 @@ xem() {
   for i in "${!IDS[@]}"; do
     [ "${IDS[i]}" = "$last" ] || printf '\n  %-4s' "${IDS[i]}"
     last=${IDS[i]}
-    printf ' %s%s ' "$(short "${PATHS[i]}")" "$([ "${KINDS[i]}" = khoa ] && printf ' [mã hoá]')"
+    printf ' %s%s ' "$(short "${PATHS[i]}")" "$([ "${KINDS[i]}" = secret ] && printf ' [mã hoá]')"
   done
   printf '\n  A9   ~/.fehbg (tạo bản mới, nền đen)\n'
   printf '  B1   %s file font JetBrainsMono và FiraCode trong ~/.fonts\n' "$(liet_ke_font | tr -dc '\0' | wc -c)"
@@ -127,7 +129,7 @@ backup() {
   [ ! -e "$OUT/.git" ] || die "$OUT đang là một repo git. Hãy đặt git ở $HERE."
   xem
   say ""
-  if [ "${1:-}" != --co ]; then ask "Tiếp tục?" || { say "Đã huỷ, chưa ghi gì."; exit 0; }; fi
+  if [ "${1:-}" != --yes ]; then ask "Tiếp tục?" || { say "Đã huỷ, chưa ghi gì."; exit 0; }; fi
 
   # Giá trị token chỉ nằm trong RAM (tmpfs), không ghi ra ổ đĩa
   for t in "${XDG_RUNTIME_DIR:-}" /dev/shm; do
@@ -140,7 +142,7 @@ backup() {
 
   if [ ${#SUDO[@]} -gt 0 ]; then
     say ""; say "Các file cần sudo ở trên chỉ được đọc, không bị sửa."
-    if [ "${1:-}" != --co ] && ask "Dùng sudo để đọc chúng?"; then
+    if [ "${1:-}" != --yes ] && ask "Dùng sudo để đọc chúng?"; then
       for p in "${SUDO[@]}"; do
         if sudo test -f "$p"; then
           mkdir -p "$TMP/sudo$(dirname "$p")" && sudo cat -- "$p" > "$TMP/sudo$p" || { warn "không đọc được $p"; continue; }
@@ -158,9 +160,9 @@ backup() {
   for i in "${!IDS[@]}"; do
     p=${PATHS[i]}
     case ${KINDS[i]} in
-      khoa) secret+=("$p") ;;
+      secret) secret+=("$p") ;;
       link) printf '%s\0' "$p" >> "$TMP/nguon" ;;
-      thuong)
+      plain)
         files_of "$p" 2>"$TMP/loi" >> "$TMP/nguon" || while IFS= read -r t; do warn "$t"; done < "$TMP/loi" ;;
     esac
   done
@@ -175,7 +177,7 @@ backup() {
   # Mục là symlink (như ~/.tmux.conf) phải được chép nội dung, nên đổi nguồn thành file thật
   while IFS= read -r -d '' f && IFS= read -r -d '' t; do
     for i in "${!PATHS[@]}"; do
-      [ "${PATHS[i]}" = "$f" ] && [ "${KINDS[i]}" = thuong ] && [ -L "$f" ] && { f=$(readlink -f -- "$f"); break; }
+      [ "${PATHS[i]}" = "$f" ] && [ "${KINDS[i]}" = plain ] && [ -L "$f" ] && { f=$(readlink -f -- "$f"); break; }
     done
     printf '%s\0%s\0' "$f" "$t"
   done < "$TMP/cap" > "$TMP/cap2"
@@ -245,8 +247,9 @@ backup() {
 }
 
 case ${1:-} in
-  xem)    read_list; xem ;;
+  # xem, khoi-phuc là tên lệnh của bản cũ
+  preview|xem) read_list; xem ;;
   backup) read_list; backup "${2:-}" ;;
-  khoi-phuc) shift; exec bash "$HERE/khoi-phuc.sh" "$@" ;;
-  *) sed -n '2,10p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
+  restore|khoi-phuc) shift; exec bash "$HERE/khoi-phuc.sh" "$@" ;;
+  *) sed -n '2,9p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
 esac

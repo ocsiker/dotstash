@@ -1,10 +1,10 @@
 # Phần mềm cài tay. "== nhóm", "[tên]", rồi hướng dẫn. Dòng "$ " là lệnh, script hiện ra rồi mới chạy; mục không có dòng "$ " thì bạn tự cài.
-# Dòng bắt đầu bằng @ để lệnh kiem-tra dùng: @goi tên gói, @lenh tên lệnh, @file đường dẫn, @dichvu tên, @chay lệnh thử chạy.
+# Dòng bắt đầu bằng @ để lệnh check dùng: @pkg tên gói, @cmd tên lệnh, @file đường dẫn, @service tên, @run lệnh thử chạy.
 # Link tra ngày 2026-12-23. $DISTRO là debian hoặc ubuntu; $ID, $VERSION_ID, $VERSION_CODENAME lấy từ /etc/os-release.
 == Môi trường lập trình và shell
 [nvm và Node]
 @file ~/.config/nvm/nvm.sh
-@chay node --version
+@run node --version
 Máy cũ đặt nvm ở ~/.config/nvm. PROFILE=/dev/null để nó không sửa .bashrc.
 $ mkdir -p ~/.config/nvm
 $ curl -fsSL https://raw.githubusercontent.com/nvm-sh/nvm/v0.42.0/install.sh -o nvm.sh
@@ -12,7 +12,7 @@ $ NVM_DIR=~/.config/nvm PROFILE=/dev/null bash nvm.sh
 $ bash -c 'export NVM_DIR=~/.config/nvm; . $NVM_DIR/nvm.sh; nvm install --lts'
 [rustup và cargo]
 @file ~/.cargo/env
-@chay cargo --version
+@run cargo --version
 Trang chính thức: https://rustup.rs
 .bashrc đã có dòng nạp ~/.cargo/env nên không để rustup sửa thêm.
 $ curl -fsSL https://static.rust-lang.org/rustup/rustup-init.sh -o rustup-init.sh
@@ -32,9 +32,9 @@ $ ~/.fzf/install --bin
 Backup chỉ có JetBrainsMono và FiraCode. Các font Nerd Font khác: https://www.nerdfonts.com/font-downloads
 == Docker và Oracle
 [Docker Engine]
-@goi docker-ce
-@chay docker --version
-@dichvu docker
+@pkg docker-ce
+@run docker --version
+@service docker
 Trang chính thức: https://docs.docker.com/engine/install/$DISTRO/
 $ curl -fsSL https://download.docker.com/linux/$DISTRO/dists/$VERSION_CODENAME/InRelease -o /dev/null
 $ sudo install -m 0755 -d /etc/apt/keyrings
@@ -44,20 +44,20 @@ $ echo "deb [arch=amd64 signed-by=/etc/apt/keyrings/docker.asc] https://download
 $ sudo apt-get update
 $ sudo apt-get install -y --no-remove docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
 [Docker Desktop]
-@goi docker-desktop
+@pkg docker-desktop
 Trang chính thức: https://docs.docker.com/desktop/setup/install/linux/
 Cần kho Docker của mục Docker Engine. Trong máy ảo cần bật ảo hoá lồng nhau thì mới chạy được.
 $ curl -fLO https://desktop.docker.com/linux/main/amd64/docker-desktop-amd64.deb
 $ sudo apt-get install -y --no-remove gnome-terminal ./docker-desktop-amd64.deb
 [SQLcl (/opt/sqlcl)]
-@chay sql -V
+@run sql -V
 Trang chính thức: https://www.oracle.com/database/sqldeveloper/technologies/sqlcl/download/
 $ sudo apt-get install -y --no-remove default-jdk unzip
 $ curl -fLO https://download.oracle.com/otn_software/java/sqldeveloper/sqlcl-latest.zip
 $ sudo unzip -qo sqlcl-latest.zip -d /opt
 $ sudo chmod -R a+rX /opt/sqlcl
 [SQL*Plus và Oracle Instant Client (/opt/oracle/instantclient)]
-@chay sqlplus -V
+@run sqlplus -V
 Trang chính thức: https://www.oracle.com/database/technologies/instant-client/linux-x86-64-downloads.html
 $ sudo apt-get install -y --no-remove unzip
 $ sudo apt-get install -y --no-remove libaio1t64 || sudo apt-get install -y --no-remove libaio1
@@ -72,23 +72,23 @@ $ L=/usr/lib/x86_64-linux-gnu; [ -e $L/libaio.so.1 ] || sudo ln -s libaio.so.1t6
 $ sudo ldconfig
 [SQL Developer (/opt/sqldeveloper)]
 @file /opt/sqldeveloper/sqldeveloper.sh
-@lenh sqldeveloper
+@cmd sqldeveloper
 Tải bản "Other Platforms" (cần tài khoản Oracle): https://www.oracle.com/database/sqldeveloper/technologies/download/
 sudo unzip sqldeveloper-*.zip -d /opt
-Lệnh mở /usr/local/bin/sqldeveloper đã có trong backup (phần he-thong).
+Lệnh mở /usr/local/bin/sqldeveloper đã có trong backup (phần system).
 == Trình duyệt
 [Vivaldi]
-@goi vivaldi-stable
+@pkg vivaldi-stable
 Trang chính thức: https://vivaldi.com/download/ (file .deb tự thêm kho để cập nhật)
 $ F=$(curl -fsSL https://repo.vivaldi.com/archive/deb/dists/stable/main/binary-amd64/Packages | awk '/^Package: /{p=$2} /^Filename: /&&p=="vivaldi-stable"{print $2}' | sort -V | tail -1)
 $ curl -fL -o vivaldi.deb "https://repo.vivaldi.com/archive/deb/$F"
 $ sudo apt-get install -y --no-remove ./vivaldi.deb
 [Cốc Cốc]
-@goi coccoc-browser-stable
+@pkg coccoc-browser-stable
 Tải bản Linux: https://coccoc.com/en/download/linux
 Rồi cài file .deb vừa tải: sudo apt install ./<tên file>.deb
 [Firefox (/opt/firefox)]
-@lenh firefox
+@cmd firefox
 @file /opt/firefox/firefox
 Hướng dẫn: https://support.mozilla.org/en-US/kb/install-firefox-linux
 $ curl -fL -o firefox.tar.xz "https://download.mozilla.org/?product=firefox-latest-ssl&os=linux64&lang=en-US"
@@ -96,14 +96,14 @@ $ sudo tar -C /opt -xJf firefox.tar.xz
 $ sudo ln -sfn /opt/firefox/firefox /usr/local/bin/firefox
 == Mạng riêng ảo (VPN)
 [Tailscale]
-@goi tailscale
-@dichvu tailscaled
+@pkg tailscale
+@service tailscaled
 Trang chính thức: https://tailscale.com/download/linux
 Cài xong bạn tự đăng nhập: sudo tailscale up
 $ curl -fsSL https://tailscale.com/install.sh -o tailscale.sh
 $ sh tailscale.sh
 [Cloudflare WARP]
-@goi cloudflare-warp
+@pkg cloudflare-warp
 Trang chính thức: https://pkg.cloudflareclient.com/
 $ curl -fsSL https://pkg.cloudflareclient.com/dists/$VERSION_CODENAME/InRelease -o /dev/null
 $ curl -fsSL https://pkg.cloudflareclient.com/pubkey.gpg -o warp.asc
@@ -113,75 +113,75 @@ $ sudo apt-get update
 $ sudo apt-get install -y --no-remove cloudflare-warp
 == App
 [Claude Desktop]
-@goi claude-desktop
+@pkg claude-desktop
 Trang chính thức: https://code.claude.com/docs/en/desktop-linux
 $ sudo curl -fsSLo /usr/share/keyrings/claude-desktop-archive-keyring.asc https://downloads.claude.ai/claude-desktop/key.asc
 $ echo "deb [arch=amd64,arm64 signed-by=/usr/share/keyrings/claude-desktop-archive-keyring.asc] https://downloads.claude.ai/claude-desktop/apt/stable stable main" | sudo tee /etc/apt/sources.list.d/claude-desktop.list
 $ sudo apt-get update
 $ sudo apt-get install -y --no-remove claude-desktop
 [Discord]
-@goi discord
+@pkg discord
 Trang chính thức: https://discord.com/download
 $ curl -fL -o discord.deb "https://discord.com/api/download?platform=linux&format=deb"
 $ sudo apt-get install -y --no-remove ./discord.deb
 [Free Download Manager]
-@goi freedownloadmanager
+@pkg freedownloadmanager
 Chỉ tải từ trang chính thức: https://www.freedownloadmanager.org/
 sudo apt install ./freedownloadmanager.deb
 [Z-Library]
-@goi z-library
+@pkg z-library
 Chưa có link chính thức nào mình kiểm chứng được. Dùng lại file cài bạn đã có.
 [iloader]
-@lenh iloader
+@cmd iloader
 Trang chính thức: https://github.com/nab138/iloader/releases
 $ curl -fLO https://github.com/nab138/iloader/releases/latest/download/iloader-linux-amd64.deb
 $ sudo apt-get install -y --no-remove ./iloader-linux-amd64.deb
 == Điều khiển từ xa (có trên máy cũ nhưng không nằm trong file tóm tắt)
 == Máy in và máy scan
 [Epson]
-@goi epson-inkjet-printer-escpr
-@goi epson-printer-utility
-@goi epsonscan2
-@goi epsonscan2-non-free-plugin
+@pkg epson-inkjet-printer-escpr
+@pkg epson-printer-utility
+@pkg epsonscan2
+@pkg epsonscan2-non-free-plugin
 Tìm theo tên máy in, chọn Linux: https://epson.com/Support/Linux
 Cần: epson-inkjet-printer-escpr, epson-printer-utility, epsonscan2, epsonscan2-non-free-plugin
 Giải nén rồi: sudo apt install ./*.deb
 [Canon laser (CAPT)]
-@goi cndrvcups-common
-@goi cndrvcups-capt
+@pkg cndrvcups-common
+@pkg cndrvcups-capt
 Tải CAPT Printer Driver V2.71: https://asia.canon/en/support/0100459601
 Cài cndrvcups-common trước, rồi cndrvcups-capt. Cần libglade2-0, gói này có thể không còn trong kho mới.
 Driver đã cũ, có thể không chạy trên bản mới.
 [Canon phun (cnijfilter2, scangearmp2, scangearmp-mp495series)]
-@goi cnijfilter2
-@goi scangearmp2
-@goi scangearmp-mp495series
+@pkg cnijfilter2
+@pkg scangearmp2
+@pkg scangearmp-mp495series
 Tìm theo tên máy in, chọn Linux: https://asia.canon/en/support
 Giải nén file "debian Packagearchive" rồi chạy: sudo ./install.sh
 == Công cụ terminal trong /usr/local/bin
 [nvim]
-@chay nvim --version
+@run nvim --version
 Trang chính thức: https://github.com/neovim/neovim/blob/master/INSTALL.md
 $ curl -fLO https://github.com/neovim/neovim/releases/latest/download/nvim-linux-x86_64.tar.gz
 $ sudo tar -C /opt -xzf nvim-linux-x86_64.tar.gz
 $ sudo ln -sfn /opt/nvim-linux-x86_64/bin/nvim /usr/local/bin/nvim
 $ if [ -e ~/.config/nvim/lazy-lock.json ]; then timeout 900 nvim --headless "+Lazy! restore" +qa; fi
 [starship]
-@chay starship --version
+@run starship --version
 Trang chính thức: https://starship.rs
 $ curl -fLO https://github.com/starship/starship/releases/latest/download/starship-x86_64-unknown-linux-gnu.tar.gz
 $ tar -xzf starship-x86_64-unknown-linux-gnu.tar.gz
 $ sudo install -m 755 starship /usr/local/bin/starship
 [yazi (kèm ya)]
-@chay yazi --version
-@lenh ya
+@run yazi --version
+@cmd ya
 Trang chính thức: https://yazi-rs.github.io/docs/installation
 $ sudo apt-get install -y --no-remove unzip
 $ curl -fLO https://github.com/sxyazi/yazi/releases/latest/download/yazi-x86_64-unknown-linux-musl.zip
 $ unzip -qo yazi-x86_64-unknown-linux-musl.zip
 $ sudo install -m 755 yazi-x86_64-unknown-linux-musl/yazi yazi-x86_64-unknown-linux-musl/ya /usr/local/bin/
 [ueberzugpp]
-@chay ueberzugpp --version
+@run ueberzugpp --version
 Trang chính thức: https://software.opensuse.org/download.html?project=home%3Ajustkidding&package=ueberzugpp
 $ case $ID in ubuntu) R=xUbuntu_$VERSION_ID ;; *) R=Debian_$VERSION_ID ;; esac
 $ curl -fsSL https://download.opensuse.org/repositories/home:/justkidding/$R/Release.key -o ueberzugpp.asc
@@ -190,25 +190,25 @@ $ echo "deb [signed-by=/etc/apt/keyrings/ueberzugpp.asc] https://download.opensu
 $ sudo apt-get update
 $ sudo apt-get install -y --no-remove ueberzugpp
 [tree-sitter]
-@chay tree-sitter --version
+@run tree-sitter --version
 Trang chính thức: https://github.com/tree-sitter/tree-sitter/releases
 $ curl -fLO https://github.com/tree-sitter/tree-sitter/releases/latest/download/tree-sitter-linux-x64.gz
 $ gunzip -f tree-sitter-linux-x64.gz
 $ sudo install -m 755 tree-sitter-linux-x64 /usr/local/bin/tree-sitter
 [greenclip]
-@lenh greenclip
+@cmd greenclip
 Trang chính thức: https://github.com/erebe/greenclip
 $ curl -fLO https://github.com/erebe/greenclip/releases/download/v4.2/greenclip
 $ sudo install -m 755 greenclip /usr/local/bin/greenclip
 [tgpt]
-@lenh tgpt
+@cmd tgpt
 Trang chính thức: https://github.com/aandrew-me/tgpt
 $ curl -fLO https://github.com/aandrew-me/tgpt/releases/latest/download/tgpt-linux-amd64
 $ sudo install -m 755 tgpt-linux-amd64 /usr/local/bin/tgpt
 [keyd (build từ mã nguồn)]
-@lenh keyd
-@dichvu keyd
-Cài xong thì chạy lại phần he-thong để khôi phục /etc/keyd/default.conf.
+@cmd keyd
+@service keyd
+Cài xong thì chạy lại phần system để khôi phục /etc/keyd/default.conf.
 $ sudo apt-get install -y --no-remove git build-essential
 $ git clone --depth 1 https://github.com/rvaiya/keyd
 $ make -C keyd
@@ -216,41 +216,41 @@ $ sudo make -C keyd install
 $ sudo systemctl daemon-reload
 $ sudo systemctl enable --now keyd
 [warpd (build từ mã nguồn)]
-@lenh warpd
+@cmd warpd
 $ sudo apt-get install -y --no-remove git build-essential libxi-dev libxinerama-dev libxft-dev libxfixes-dev libxtst-dev libx11-dev libcairo2-dev libxkbcommon-dev libwayland-dev
 $ git clone --depth 1 https://github.com/rvaiya/warpd.git
 $ CFLAGS=-Wno-error=incompatible-pointer-types make -C warpd
 $ sudo make -C warpd install
 [pg_format]
-@chay pg_format --version
+@run pg_format --version
 $ sudo apt-get install -y --no-remove git make perl
 $ git clone --depth 1 https://github.com/darold/pgFormatter
 $ cd pgFormatter && perl Makefile.PL && make && sudo make install
 [sql-formatter]
-@chay sql-formatter --version
+@run sql-formatter --version
 Cần mục nvm và Node trước.
 $ bash -c '. ~/.config/nvm/nvm.sh && npm install -g sql-formatter'
 [httpx và tqdm]
-@chay httpx --help
-@chay tqdm --version
+@run httpx --help
+@run tqdm --version
 $ sudo apt-get install -y --no-remove pipx
 $ pipx install 'httpx[cli]'
 $ pipx install tqdm
 [Ruby gem: asciidoctor, asciidoctor-pdf, bundler, rouge]
-@chay asciidoctor --version
-@lenh asciidoctor-pdf
-@lenh bundle
-@lenh rougify
+@run asciidoctor --version
+@cmd asciidoctor-pdf
+@cmd bundle
+@cmd rougify
 $ sudo apt-get install -y --no-remove ruby ruby-dev build-essential
 $ sudo gem install asciidoctor asciidoctor-pdf bundler rouge
 [zsign]
-@lenh zsign
+@cmd zsign
 $ sudo apt-get install -y --no-remove git g++ make pkg-config libssl-dev
 $ git clone --depth 1 https://github.com/zhlynn/zsign.git
 $ make -C zsign/build/linux
 $ sudo install -m 755 zsign/bin/zsign /usr/local/bin/zsign
 [ipaload]
-@chay ipaload --version
+@run ipaload --version
 Nguồn: https://github.com/ocsiker/ipaload (cần Python 3.10 trở lên và mục zsign).
 Clone qua SSH nên cần khoá SSH của GitHub, có lại sau phần config. Kiểm tra sau khi cài: ipaload doctor
 $ sudo apt-get install -y --no-remove git usbmuxd python3-venv
@@ -258,3 +258,11 @@ $ [ -d ~/Downloads/ipaload ] || git clone git@github.com:ocsiker/ipaload.git ~/D
 $ python3 -m venv ~/.venvs/ipaload
 $ ~/.venvs/ipaload/bin/pip install ~/Downloads/ipaload
 $ sudo ln -sfn ~/.venvs/ipaload/bin/ipaload /usr/local/bin/ipaload
+[lichhen]
+@run lichhen --help
+Nguồn: https://github.com/ocsiker/lichhen
+Clone qua SSH nên cần khoá SSH của GitHub, có lại sau phần config. Bước install chép vào ~/.local/bin, thêm mục menu và tự chạy, thêm một dòng exec vào config i3 (bản cũ được giữ thành config.before-lichhen).
+Cài xong, nối với iPhone: lichhen icloud
+$ sudo apt-get install -y --no-remove git python3 libnotify-bin dunst chafa
+$ [ -d ~/Downloads/lichhen ] || git clone git@github.com:ocsiker/lichhen.git ~/Downloads/lichhen
+$ cd ~ && python3 ~/Downloads/lichhen/lichhen.py install

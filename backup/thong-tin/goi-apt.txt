@@ -30,6 +30,7 @@ btrfs-progs
 build-essential
 calcurse
 calibre
+chafa
 claude-desktop
 cloud-init
 cloudflare-warp

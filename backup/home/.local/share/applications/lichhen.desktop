@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Lịch hẹn
+Exec="/home/ocsiker/.local/bin/lichhen"
+Icon=appointment-new
+Terminal=true
+Categories=Office;Calendar;

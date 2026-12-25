@@ -17,7 +17,7 @@ return {
           return {
             cmd = { "mvn", "compile", "exec:java", "-Dexec.mainClass=" .. main },
             cwd = vim.fs.dirname(pom),
-            components = { "default", "on_output_quickfix", "on_exit_set_status" },
+            components = require("user.java").components(),
           }
         end,
       },
